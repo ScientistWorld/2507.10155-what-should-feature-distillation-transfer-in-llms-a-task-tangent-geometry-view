@@ -1,0 +1,410 @@
+{
+  "experiments": {
+    "imdb_classification": {
+      "description": "IMDB test accuracy for feature distillation under teacher-student hidden-size mismatch (Table 1). Student parameter count is included as a constraint on compression.",
+      "weight": 0.25,
+      "primary_metric": "accuracy",
+      "metrics": {
+        "accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "student_params_M": {
+          "higher_is_better": false,
+          "coefficient": -0.2
+        }
+      },
+      "results": {
+        "teacher_gpt2_medium": {
+          "type": "baseline",
+          "accuracy": 95.47,
+          "student_params_M": 345.0
+        },
+        "kd_gpt2_small": {
+          "type": "baseline",
+          "accuracy": 94.21,
+          "student_params_M": 124.0
+        },
+        "projector_gpt2_small": {
+          "type": "baseline",
+          "accuracy": 94.01,
+          "student_params_M": 124.0
+        },
+        "cka_gpt2_small": {
+          "type": "baseline",
+          "accuracy": 94.65,
+          "student_params_M": 124.0
+        },
+        "flex_kd_gpt2_small": {
+          "type": "proposed",
+          "accuracy": 95.09,
+          "student_params_M": 124.0
+        },
+        "teacher_bert_base": {
+          "type": "baseline",
+          "accuracy": 94.06,
+          "student_params_M": 110.0
+        },
+        "kd_tinybert": {
+          "type": "baseline",
+          "accuracy": 89.58,
+          "student_params_M": 14.0
+        },
+        "projector_tinybert": {
+          "type": "baseline",
+          "accuracy": 89.39,
+          "student_params_M": 14.0
+        },
+        "cka_tinybert": {
+          "type": "baseline",
+          "accuracy": 90.13,
+          "student_params_M": 14.0
+        },
+        "flex_kd_tinybert": {
+          "type": "proposed",
+          "accuracy": 90.60,
+          "student_params_M": 14.0
+        }
+      }
+    },
+    "glue_classification": {
+      "description": "Five-task GLUE classification and similarity benchmark with GPT2-medium teacher and GPT2-small student (Table 2/Table 7). Student parameter count is included as a compression constraint.",
+      "weight": 0.25,
+      "primary_metric": "avg_score",
+      "metrics": {
+        "sst2": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "stsb": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "mrpc": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "rte": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "mnli": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "avg_score": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "student_params_M": {
+          "higher_is_better": false,
+          "coefficient": -0.2
+        }
+      },
+      "results": {
+        "teacher_gpt2_medium": {
+          "type": "baseline",
+          "sst2": 94.49,
+          "stsb": 88.23,
+          "mrpc": 84.09,
+          "rte": 68.23,
+          "mnli": 85.10,
+          "avg_score": 84.02,
+          "student_params_M": 345.0
+        },
+        "ft_gpt2_small": {
+          "type": "baseline",
+          "sst2": 91.32,
+          "stsb": 86.58,
+          "mrpc": 81.68,
+          "rte": 65.95,
+          "mnli": 81.78,
+          "avg_score": 81.46,
+          "student_params_M": 124.0
+        },
+        "kd_gpt2_small": {
+          "type": "baseline",
+          "sst2": 91.63,
+          "stsb": 86.56,
+          "mrpc": 83.35,
+          "rte": 64.98,
+          "mnli": 81.12,
+          "avg_score": 81.52,
+          "student_params_M": 124.0
+        },
+        "projector_gpt2_small": {
+          "type": "baseline",
+          "sst2": 90.88,
+          "stsb": 86.66,
+          "mrpc": 83.73,
+          "rte": 64.14,
+          "mnli": 81.98,
+          "avg_score": 81.47,
+          "student_params_M": 124.0
+        },
+        "cka_gpt2_small": {
+          "type": "baseline",
+          "sst2": 91.32,
+          "stsb": 86.93,
+          "mrpc": 82.40,
+          "rte": 64.62,
+          "mnli": 82.52,
+          "avg_score": 81.55,
+          "student_params_M": 124.0
+        },
+        "flex_kd_gpt2_small": {
+          "type": "proposed",
+          "sst2": 92.67,
+          "stsb": 87.14,
+          "mrpc": 83.20,
+          "rte": 64.86,
+          "mnli": 82.30,
+          "avg_score": 82.03,
+          "student_params_M": 124.0
+        }
+      }
+    },
+    "instruction_following": {
+      "description": "Instruction-following ROUGE-L across Dolly, SelfInst, Vicuna, S-NI, and UnNI for Llama, GPT2, and OPT students (Table 3). Student parameter count is included as a compression constraint.",
+      "weight": 0.25,
+      "primary_metric": "avg_rouge_l",
+      "metrics": {
+        "dolly": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "selfinst": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "vicuna": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "sni": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "unni": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "avg_rouge_l": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "student_params_M": {
+          "higher_is_better": false,
+          "coefficient": -0.2
+        }
+      },
+      "results": {
+        "projector_llama_1_3b": {
+          "type": "baseline",
+          "dolly": 26.17,
+          "selfinst": 17.15,
+          "vicuna": 19.12,
+          "sni": 30.59,
+          "unni": 34.19,
+          "avg_rouge_l": 25.44,
+          "student_params_M": 1300.0
+        },
+        "cka_llama_1_3b": {
+          "type": "baseline",
+          "dolly": 25.63,
+          "selfinst": 15.83,
+          "vicuna": 18.20,
+          "sni": 28.34,
+          "unni": 32.87,
+          "avg_rouge_l": 24.17,
+          "student_params_M": 1300.0
+        },
+        "flex_kd_llama_1_3b": {
+          "type": "proposed",
+          "dolly": 25.92,
+          "selfinst": 17.21,
+          "vicuna": 18.91,
+          "sni": 31.23,
+          "unni": 35.58,
+          "avg_rouge_l": 25.77,
+          "student_params_M": 1300.0
+        },
+        "minillm_gpt2_small": {
+          "type": "baseline",
+          "dolly": 24.18,
+          "selfinst": 12.33,
+          "vicuna": 17.92,
+          "sni": 22.67,
+          "unni": 24.60,
+          "avg_rouge_l": 20.34,
+          "student_params_M": 120.0
+        },
+        "projector_gpt2_small": {
+          "type": "baseline",
+          "dolly": 23.60,
+          "selfinst": 11.36,
+          "vicuna": 17.61,
+          "sni": 21.78,
+          "unni": 24.63,
+          "avg_rouge_l": 19.79,
+          "student_params_M": 120.0
+        },
+        "cka_gpt2_small": {
+          "type": "baseline",
+          "dolly": 24.07,
+          "selfinst": 12.15,
+          "vicuna": 17.83,
+          "sni": 22.74,
+          "unni": 24.35,
+          "avg_rouge_l": 20.22,
+          "student_params_M": 120.0
+        },
+        "flex_kd_gpt2_small": {
+          "type": "proposed",
+          "dolly": 24.45,
+          "selfinst": 12.30,
+          "vicuna": 17.62,
+          "sni": 23.01,
+          "unni": 24.87,
+          "avg_rouge_l": 20.45,
+          "student_params_M": 120.0
+        },
+        "projector_opt_1_3b": {
+          "type": "baseline",
+          "dolly": 25.44,
+          "selfinst": 12.77,
+          "vicuna": 16.84,
+          "sni": 23.98,
+          "unni": 26.62,
+          "avg_rouge_l": 21.13,
+          "student_params_M": 1300.0
+        },
+        "cka_opt_1_3b": {
+          "type": "baseline",
+          "dolly": 25.25,
+          "selfinst": 12.84,
+          "vicuna": 17.25,
+          "sni": 24.36,
+          "unni": 27.20,
+          "avg_rouge_l": 21.38,
+          "student_params_M": 1300.0
+        },
+        "flex_kd_opt_1_3b": {
+          "type": "proposed",
+          "dolly": 25.54,
+          "selfinst": 14.31,
+          "vicuna": 17.06,
+          "sni": 25.77,
+          "unni": 28.72,
+          "avg_rouge_l": 22.28,
+          "student_params_M": 1300.0
+        }
+      }
+    },
+    "summarization_bart": {
+      "description": "BART summarization on CNN/DailyMail and XSum with 6-layer students (Table 4). Training hours per epoch on XSum is included as an efficiency constraint from Table 12.",
+      "weight": 0.25,
+      "primary_metric": "rl_xsum",
+      "metrics": {
+        "r2_cnn": {
+          "higher_is_better": true,
+          "coefficient": 0.25
+        },
+        "rl_cnn": {
+          "higher_is_better": true,
+          "coefficient": 0.35
+        },
+        "r2_xsum": {
+          "higher_is_better": true,
+          "coefficient": 0.35
+        },
+        "rl_xsum": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "student_hidden_dim": {
+          "higher_is_better": false,
+          "coefficient": -0.1
+        },
+        "hours_per_epoch": {
+          "higher_is_better": false,
+          "coefficient": -0.25
+        }
+      },
+      "results": {
+        "kd_bart_6x640": {
+          "type": "baseline",
+          "r2_cnn": 15.10,
+          "rl_cnn": 25.80,
+          "r2_xsum": 13.50,
+          "rl_xsum": 27.40,
+          "student_hidden_dim": 640.0,
+          "hours_per_epoch": 0.93
+        },
+        "projector_bart_6x640": {
+          "type": "baseline",
+          "r2_cnn": 14.80,
+          "rl_cnn": 25.60,
+          "r2_xsum": 12.70,
+          "rl_xsum": 26.70,
+          "student_hidden_dim": 640.0,
+          "hours_per_epoch": 1.94
+        },
+        "cka_bart_6x640": {
+          "type": "baseline",
+          "r2_cnn": 16.80,
+          "rl_cnn": 26.80,
+          "r2_xsum": 15.00,
+          "rl_xsum": 29.20,
+          "student_hidden_dim": 640.0,
+          "hours_per_epoch": 1.35
+        },
+        "flex_kd_bart_6x640": {
+          "type": "proposed",
+          "r2_cnn": 17.38,
+          "rl_cnn": 27.62,
+          "r2_xsum": 15.96,
+          "rl_xsum": 30.45,
+          "student_hidden_dim": 640.0,
+          "hours_per_epoch": 0.93
+        },
+        "kd_bart_6x768": {
+          "type": "baseline",
+          "r2_cnn": 16.40,
+          "rl_cnn": 26.80,
+          "r2_xsum": 15.10,
+          "rl_xsum": 29.20,
+          "student_hidden_dim": 768.0,
+          "hours_per_epoch": 0.93
+        },
+        "projector_bart_6x768": {
+          "type": "baseline",
+          "r2_cnn": 15.50,
+          "rl_cnn": 26.20,
+          "r2_xsum": 14.10,
+          "rl_xsum": 28.20,
+          "student_hidden_dim": 768.0,
+          "hours_per_epoch": 1.94
+        },
+        "cka_bart_6x768": {
+          "type": "baseline",
+          "r2_cnn": 17.70,
+          "rl_cnn": 27.70,
+          "r2_xsum": 16.50,
+          "rl_xsum": 31.00,
+          "student_hidden_dim": 768.0,
+          "hours_per_epoch": 1.35
+        },
+        "flex_kd_bart_6x768": {
+          "type": "proposed",
+          "r2_cnn": 17.70,
+          "rl_cnn": 27.96,
+          "r2_xsum": 16.65,
+          "rl_xsum": 31.13,
+          "student_hidden_dim": 768.0,
+          "hours_per_epoch": 0.93
+        }
+      }
+    }
+  }
+}
