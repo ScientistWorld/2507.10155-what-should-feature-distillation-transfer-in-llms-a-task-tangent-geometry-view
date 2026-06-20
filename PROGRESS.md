@@ -7,6 +7,7 @@
 - `method/flexkd_classification.py` implements teacher fine-tuning, FT/KD baselines, Flex-KD global unit selection, and Flex-KD student training.
 - `eval/classification.py` scores prediction CSV artifacts without importing from `method/`.
 - Continuation audit on 2026-06-20 confirmed the implementation is a faithful scaled classification reproduction, the evaluator is independent, and the checked-in scores are regenerated from prediction CSVs by `scripts/evaluate.sh`.
+- A second continuation audit on 2026-06-20 rechecked the paper's Flex-KD equations against the code. The implementation preserves the paper's computational steps: one-time global gradient aggregation, top-`d_S` teacher unit selection, selected-subspace correlation loss, and the IMDB classification weights `alpha=0.5`, `beta=0`, `lambda=0.5`.
 
 ## Results
 
@@ -22,6 +23,8 @@ Job `ea4d8016-872` completed the full IMDB core experiment: 22,500 training exam
 This establishes `core_claim`: Flex-KD improves over both supervised fine-tuning and logit KD while keeping the same 256-hidden student constraint. `python validate.py --compare` passed in the job after scoring.
 
 The workspace was revalidated on 2026-06-20 after the final documentation update. `python validate.py --compare` passes, and the evaluator reads the existing prediction CSVs rather than regenerating method outputs.
+
+Continuation audit at 2026-06-20 05:04 again ran `python validate.py --compare`; all scoring and structure checks passed. The valid-token feature correlation in `method/flexkd_classification.py` is kept because Appendix D defines the teacher last hidden representation as a valid-token matrix for functional contribution, and sequence-level feature distillation commonly treats valid token states as the correlation sample axis.
 
 ## Remaining
 

@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-06-20 05:04] - core_claim
+- Continued from the reset `method_runs` state and audited the implementation, evaluation, scripts, scoring files, and paper passages for Flex-KD.
+- Confirmed the method is not a surrogate: it implements global gradient-magnitude teacher coordinate selection, top-`d_S` subspace extraction, and correlation feature alignment with the paper's IMDB loss weights.
+- Confirmed the evaluator is independent of `method/`, reads prediction CSV artifacts, and `python validate.py --compare` passes.
+- Restored `core_claim` based on the existing full IMDB run: Flex-KD improves over supervised FT and logit KD while preserving the smaller student hidden-size constraint.
+
 ### [2026-06-20 05:02] - core_claim
 - Completed the core IMDB classification reproduction with the actual Flex-KD algorithm: global gradient-magnitude teacher unit selection, top student-width teacher subspace, and correlation-based feature alignment.
 - Scored teacher, supervised student, logit-KD student, and Flex-KD student prediction CSVs on the full 25,000-review IMDB test split.

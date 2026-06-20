@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Core Flex-KD IMDB reproduction completed and validated. Full test-set scores show Flex-KD (88.460%) above supervised FT (88.288%) and logit KD (88.068%) with the same 256-hidden student constraint; python validate.py --compare passes."
+notes: "Continuation audit restored core_claim. The Flex-KD implementation is the paper method, eval is independent and artifact-based, and python validate.py --compare passes. Full IMDB scores: Flex-KD 88.460%, FT 88.288%, logit KD 88.068%, same 256-hidden student constraint."
