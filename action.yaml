@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: false
+test: true
 milestone: none
-notes: "Run full IMDB Flex-KD reproduction: BERT teacher, FT/KD/Flex-KD students, global functional unit selection, prediction artifacts, and score comparison."
+notes: "Validate the repaired local BERT assets and run a bounded IMDB Flex-KD pipeline: teacher, FT/KD/Flex-KD students, gradient unit selection, evaluator, and score comparison."
