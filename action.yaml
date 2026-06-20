@@ -1,4 +1,4 @@
-# Split evaluation completed from the existing final checkpoint artifacts.
+# Final verification completed.
 # Once action is 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Final verification passed: docs are method-agnostic, evaluators enforce capacity metadata, download URLs are verified, and validation passes."
+notes: "Final verification passed: scoring/docs match the reproduced core experiment, download URLs are verified, and validation passes."

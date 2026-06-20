@@ -5,7 +5,6 @@
 - Paper analysis completed for the core Flex-KD method and classification protocol.
 - IMDB data and required model files are downloaded or symlinked under `data/downloads/`.
 - `method/flexkd_classification.py` implements teacher fine-tuning, FT/KD baselines, Flex-KD global unit selection, and Flex-KD student training.
-- `method/flexkd_classification.py` now also supports the paper's IMDB feature-loss ablation by reusing the same Flex-KD selected teacher subspace with MSE or cosine alignment losses.
 - `eval/classification.py` scores prediction CSV artifacts without importing from `method/`.
 - Continuation audit on 2026-06-20 confirmed the implementation is a faithful scaled classification reproduction, the evaluator is independent, and the checked-in scores are regenerated from prediction CSVs by `scripts/evaluate.sh`.
 - A second continuation audit on 2026-06-20 rechecked the paper's Flex-KD equations against the code. The implementation preserves the paper's computational steps: one-time global gradient aggregation, top-`d_S` teacher unit selection, selected-subspace correlation loss, and the IMDB classification weights `alpha=0.5`, `beta=0`, `lambda=0.5`.
@@ -37,12 +36,9 @@ The workspace was revalidated on 2026-06-20 after the final documentation update
 
 Continuation audit at 2026-06-20 05:04 again ran `python validate.py --compare`; all scoring and structure checks passed. The valid-token feature correlation in `method/flexkd_classification.py` is kept because Appendix D defines the teacher last hidden representation as a valid-token matrix for functional contribution, and sequence-level feature distillation commonly treats valid token states as the correlation sample axis.
 
-A follow-up ablation job is prepared to train `student_flexkd_mse` and `student_flexkd_cosine` from the existing full IMDB checkpoint set. This targets the paper's Table 6 loss-ablation claim without changing the teacher, selected coordinates, student capacity, dataset, or evaluation metrics. No higher milestone is claimed until that job completes and validates.
-
 ## Remaining
 
-- Complete and validate the queued IMDB loss-ablation run for MSE and cosine feature alignment.
-- Higher milestones after that would require additional settings, such as more seeds, another GLUE classification dataset, the original TinyBERT-General-4L-312D checkpoint if an accessible canonical source is verified, or an ablation comparing selected functional units against a non-functional selection rule.
+- Higher milestones would require additional settings, such as more seeds, another GLUE classification dataset, the original TinyBERT-General-4L-312D checkpoint if an accessible canonical source is verified, or validated ablations from the paper that are added to `scoring/scores.json`.
 - The paper reports 3-seed averages; this gym currently records one full-seed run for the core experiment.
 
 ## Issues

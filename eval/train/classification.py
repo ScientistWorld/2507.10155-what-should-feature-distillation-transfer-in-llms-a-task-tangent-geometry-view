@@ -9,9 +9,7 @@ from pathlib import Path
 
 SLICE = "train"
 CORE_EXPERIMENT = "imdb_bert_classification"
-LOSS_ABLATION_EXPERIMENT = "imdb_loss_ablation"
 CORE_METHODS = {"teacher", "student_ft", "student_kd", "student_flexkd"}
-LOSS_ABLATION_METHODS = {"teacher", "student_flexkd_mse", "student_flexkd_cosine", "student_flexkd"}
 
 
 def load_rows(path: Path) -> list[dict[str, int]]:
@@ -188,28 +186,16 @@ def main() -> None:
     if not core_results:
         raise FileNotFoundError(f"No core prediction CSVs found in {pred_dir}")
 
-    experiments = {
-        CORE_EXPERIMENT: {
-            "results": core_results,
-        }
-    }
-    loss_results = {
-        method: metrics
-        for method, metrics in all_results.items()
-        if method in LOSS_ABLATION_METHODS
-    }
-    ablation_variants = {"student_flexkd_mse", "student_flexkd_cosine"}.intersection(loss_results)
-    if ablation_variants:
-        experiments[LOSS_ABLATION_EXPERIMENT] = {
-            "results": loss_results,
-        }
-
     output = {
         "metadata": {
             "slice": SLICE,
             "split": "label-stratified even ranks by example id",
         },
-        "experiments": experiments,
+        "experiments": {
+            CORE_EXPERIMENT: {
+                "results": core_results,
+            }
+        },
     }
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)

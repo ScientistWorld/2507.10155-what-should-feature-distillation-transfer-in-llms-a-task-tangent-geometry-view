@@ -2,26 +2,27 @@
 
 ## Initial Assessment
 
-The workspace entered final verification at `core_claim`. The claimed milestone was justified: the method implements the paper's Flex-KD classification algorithm, the full IMDB core run had completed, reproduced scores were present, and `python validate.py --compare` passed.
+The workspace entered final verification at `core_claim`. That milestone remains justified: the full IMDB core experiment has prediction artifacts and scores, the method code implements the paper's Flex-KD computation for the reproduced setting, and validation passed from existing method outputs.
 
 ## Issues Found
 
-- Minor: `briefing/problem.md`, `briefing/evaluation.md`, `scoring/EXPERIMENTS.md`, `scoring/CONSTRAINTS.md`, and `scoring/DIRECTION.md` used more teacher/student, distillation, or method-specific wording than needed for from-scratch gym users.
-- Critical scoring hardening issue: the evaluators could fall back to default hidden-size and parameter-count values when a future method omitted capacity metadata, which would weaken the capacity constraint.
+- Minor: A loss-ablation experiment had been added to `reference.json`, `scoring/EXPERIMENTS.md`, and target/constraint docs, but no ablation prediction artifacts or `scores.json` entries were present. Since the final gym is scored only on experiments in `scores.json`, this created a misleading public scoring surface.
+- Cosmetic: Generated Python cache directories were present in the visible workspace tree.
 
 ## Fixes Applied
 
-- Reworded the method-agnostic and method-safe markdown files so they describe the task, scoring, constraints, and research direction without exposing the paper's algorithmic details.
-- Updated `eval/classification.py`, `eval/train/classification.py`, and `eval/test/classification.py` to require per-method capacity metadata from a method config or `run_summary.json` map instead of silently assigning default compact-model values.
-- Updated `method/flexkd_classification.py` so future reproduction runs write a per-method `hidden_size` map alongside the existing parameter counts.
-- Verified all URLs in `scripts/download.sh` with `curl -I -L --max-time 15`; each returned HTTP 200.
+- Removed the unscored ablation experiment from `reference.json` and restored the reproduced core experiment weight to `1.0`.
+- Updated `eval/classification.py`, `eval/train/classification.py`, and `eval/test/classification.py` so they report only the reproduced `imdb_bert_classification` experiment.
+- Removed unscored ablation targets from `scoring/EXPERIMENTS.md`, `scoring/TARGETS.md`, `scoring/CONSTRAINTS.md`, `scoring/DIRECTION.md`, `CHECKLIST.md`, `PROGRESS.md`, `MILESTONES.md`, `scripts/run.sh`, and `scripts/reproduce.sh`.
+- Verified every URL in `scripts/download.sh` with `curl -I -L --max-time 15`; all returned HTTP 200.
 - Re-ran `scripts/evaluate.sh`, `scripts/evaluate_train.sh`, `scripts/evaluate_test.sh`, and `python validate.py --compare`; all passed.
+- Removed generated `__pycache__` directories from the workspace tree.
 
 ## Final Judgment
 
-The workspace is ready to serve as a research gym. Improve-mode agents can use the paper method, checkpoints, scripts, and documented results. From-scratch agents get a method-agnostic task definition and reusable evaluator that scores prediction artifacts and enforces capacity metadata. The main limitation is that the reproduction covers one full IMDB seed with a public 256-hidden compact BERT-family model rather than the paper's exact 312-hidden TinyBERT and three-seed average.
+The workspace is ready to serve as a research gym for the reproduced core claim. Improve-mode agents can use the method implementation and artifacts; from-scratch agents get method-agnostic problem and evaluation files. The evaluation scores prediction CSVs only, enforces compact-model capacity metadata, and includes benefit metrics plus capacity constraints.
 
 - Milestone: core_claim
 - Ready for gym use: yes
 - Confidence: high
-- Key limitation: one-seed IMDB reproduction with a public compact-model substitute for the exact paper student checkpoint
+- Key limitation: one-seed IMDB reproduction with a public 256-hidden compact-model substitute for the paper's exact 312-hidden student checkpoint

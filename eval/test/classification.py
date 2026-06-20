@@ -9,9 +9,7 @@ from pathlib import Path
 
 SLICE = "test"
 CORE_EXPERIMENT = "imdb_bert_classification"
-LOSS_ABLATION_EXPERIMENT = "imdb_loss_ablation"
 CORE_METHODS = {"teacher", "student_ft", "student_kd", "student_flexkd"}
-LOSS_ABLATION_METHODS = {"teacher", "student_flexkd_mse", "student_flexkd_cosine", "student_flexkd"}
 
 
 def load_rows(path: Path) -> list[dict[str, int]]:
@@ -151,12 +149,9 @@ def parameter_count_for_method(method: str, pred_dir: Path, summary: dict) -> fl
 def experiment_methods_from_predictions(pred_dir: Path) -> dict[str, list[str]]:
     method_names = sorted(path.stem for path in pred_dir.glob("*.csv"))
     core_methods = [method for method in method_names if method in CORE_METHODS]
-    loss_methods = [method for method in method_names if method in LOSS_ABLATION_METHODS]
     experiments = {}
     if core_methods:
         experiments[CORE_EXPERIMENT] = core_methods
-    if {"student_flexkd_mse", "student_flexkd_cosine"}.intersection(loss_methods):
-        experiments[LOSS_ABLATION_EXPERIMENT] = loss_methods
     return experiments
 
 
@@ -167,11 +162,10 @@ def experiment_methods_from_train_scores(train_scores: Path, pred_dir: Path) -> 
     data = json.loads(train_scores.read_text())
     experiments = data.get("experiments", {})
     out = {}
-    for experiment_name in (CORE_EXPERIMENT, LOSS_ABLATION_EXPERIMENT):
-        experiment = experiments.get(experiment_name, {})
-        results = experiment.get("results", {})
-        if isinstance(results, dict) and results:
-            out[experiment_name] = sorted(results)
+    experiment = experiments.get(CORE_EXPERIMENT, {})
+    results = experiment.get("results", {})
+    if isinstance(results, dict) and results:
+        out[CORE_EXPERIMENT] = sorted(results)
     if not out:
         raise ValueError(f"No scored experiment results found in {train_scores}")
     return out
