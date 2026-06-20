@@ -8,9 +8,9 @@ cd "$ROOT"
 
 mkdir -p data/downloads/models
 
-if [ ! -d data/downloads/aclImdb ]; then
+if [ ! -d data/downloads/aclImdb/train ] || [ ! -d data/downloads/aclImdb/test ]; then
   mkdir -p data/downloads
-  curl -L https://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz -o data/downloads/aclImdb_v1.tar.gz
+  curl -L --fail --retry 3 https://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz -o data/downloads/aclImdb_v1.tar.gz
   tar -xzf data/downloads/aclImdb_v1.tar.gz -C data/downloads
 fi
 
