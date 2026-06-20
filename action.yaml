@@ -1,3 +1,8 @@
-action: done
-milestone: core_claim
-notes: "Reproduced the core Flex-KD claim on full IMDB: Flex-KD 88.46% vs FT 88.288% and KD 88.068% with the same 256-hidden student constraint; scoring and workspace validation pass."
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
+action: pending
+gpus: 1
+test: false
+milestone: method_runs
+notes: ""
