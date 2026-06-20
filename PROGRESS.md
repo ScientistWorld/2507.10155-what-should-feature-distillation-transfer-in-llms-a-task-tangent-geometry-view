@@ -6,6 +6,7 @@
 - IMDB data and required model files are downloaded or symlinked under `data/downloads/`.
 - `method/flexkd_classification.py` implements teacher fine-tuning, FT/KD baselines, Flex-KD global unit selection, and Flex-KD student training.
 - `eval/classification.py` scores prediction CSV artifacts without importing from `method/`.
+- Continuation audit on 2026-06-20 confirmed the implementation is a faithful scaled classification reproduction, the evaluator is independent, and the checked-in scores are regenerated from prediction CSVs by `scripts/evaluate.sh`.
 
 ## Results
 

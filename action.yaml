@@ -5,4 +5,4 @@ action: done
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Reproduced the core Flex-KD claim on IMDB: the implemented gradient-selected, correlation-aligned feature KD student beats FT and logit KD while preserving the narrow student constraint. Environment validates with python validate.py --compare."
+notes: "Continuation audit restored core_claim: method implements Flex-KD gradient-selected teacher subspace and correlation feature distillation, evaluator reads prediction artifacts independently, and python validate.py --compare plus standalone scripts/evaluate.sh both pass."
