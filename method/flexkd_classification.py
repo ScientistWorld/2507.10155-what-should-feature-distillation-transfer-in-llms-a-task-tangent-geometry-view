@@ -59,6 +59,19 @@ def load_model(path: str, num_labels: int = 2):
     )
 
 
+def save_checkpoint(model, out_dir: Path):
+    # The public 4-layer BERT checkpoint has some non-contiguous tensors; PyTorch
+    # serialization handles them, while safetensors refuses to write them.
+    model.save_pretrained(out_dir, safe_serialization=False)
+
+
+def checkpoint_complete(out_dir: Path) -> bool:
+    return (out_dir / "config.json").exists() and any(
+        (out_dir / name).exists()
+        for name in ("pytorch_model.bin", "model.safetensors")
+    )
+
+
 def batch_to_device(batch, device):
     return {k: v.to(device) for k, v in batch.items()}
 
@@ -87,7 +100,7 @@ def train_supervised(model, loader, val_loader, epochs, lr, out_dir, device):
         acc = evaluate_accuracy(model, val_loader, device)
         if acc > best_acc:
             best_acc = acc
-            model.save_pretrained(out_dir)
+            save_checkpoint(model, out_dir)
     return best_acc
 
 
@@ -229,7 +242,7 @@ def train_distilled(
         acc = evaluate_accuracy(student, val_loader, device)
         if acc > best_acc:
             best_acc = acc
-            student.save_pretrained(out_dir)
+            save_checkpoint(student, out_dir)
     return best_acc
 
 
@@ -263,7 +276,7 @@ def main():
     test_loader = make_loader(test_examples, tokenizer, args.max_length, args.batch_size, False)
 
     teacher_dir = out_dir / "teacher"
-    if not (teacher_dir / "config.json").exists():
+    if not checkpoint_complete(teacher_dir):
         teacher = load_model(args.teacher_model)
         train_supervised(teacher, train_loader, val_loader, args.teacher_epochs, 5e-5, teacher_dir, device)
     teacher = load_model(str(teacher_dir))
@@ -272,7 +285,7 @@ def main():
 
     # Baseline: supervised fine-tuning from the same pretrained student.
     ft_dir = out_dir / "student_ft"
-    if not (ft_dir / "config.json").exists():
+    if not checkpoint_complete(ft_dir):
         ft_student = load_model(args.student_model)
         train_supervised(ft_student, train_loader, val_loader, args.epochs, 5e-5, ft_dir, device)
     ft_student = load_model(str(ft_dir))
@@ -281,7 +294,7 @@ def main():
 
     # Logit KD baseline: beta active, no feature loss.
     kd_dir = out_dir / "student_kd"
-    if not (kd_dir / "config.json").exists():
+    if not checkpoint_complete(kd_dir):
         kd_student = load_model(args.student_model)
         train_distilled(kd_student, teacher, train_loader, val_loader, args.epochs, 5e-5, kd_dir, device, beta=0.1, lam=0.5)
     kd_student = load_model(str(kd_dir))
@@ -303,7 +316,7 @@ def main():
         torch.save(indices, indices_path)
 
     flex_dir = out_dir / "student_flexkd"
-    if not (flex_dir / "config.json").exists():
+    if not checkpoint_complete(flex_dir):
         flex_student = load_model(args.student_model)
         train_distilled(
             flex_student,

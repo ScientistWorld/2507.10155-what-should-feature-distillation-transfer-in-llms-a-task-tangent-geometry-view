@@ -9,7 +9,7 @@
 
 ## Results
 
-No reproduced results yet. Job `06b0d159-b05` failed before training while loading the teacher tokenizer.
+No complete reproduced scores yet. Job `34e233ac-430` advanced past setup: it trained the teacher, wrote `teacher.csv`, trained the supervised student, then failed while saving the student checkpoint.
 
 ## Remaining
 
@@ -23,6 +23,7 @@ No reproduced results yet. Job `06b0d159-b05` failed before training while loadi
 - Audit found that the previous job script scaled down IMDB before trying the feasible full classification setting. `scripts/reproduce.sh` now uses the full IMDB train/test split, the paper's 3-epoch classification schedule, and a global unit-selection pass over the training split.
 - Job `06b0d159-b05` exposed a corrupt cached teacher tokenizer file: `special_tokens_map.json` contained the HuggingFace "Entry not found" response. The canonical `bert-base-uncased` repo does not provide that optional file, so `scripts/download.sh` no longer fetches it, uses `curl --fail`, and validates required JSON files before accepting an existing download.
 - The next submitted job uses a smaller 1k/class IMDB split and one training epoch to validate the complete Flex-KD pipeline within the expected job window. This is a scale-down for debugging; `scripts/reproduce.sh` remains the full core schedule.
+- Job `34e233ac-430` found a checkpointing issue: `safetensors` refused to save non-contiguous tensors from `google/bert_uncased_L-4_H-256_A-4`. `method/flexkd_classification.py` now saves checkpoints with PyTorch serialization and only treats directories with both config and weights as reusable checkpoints.
 
 ## Deviations from Paper
 
