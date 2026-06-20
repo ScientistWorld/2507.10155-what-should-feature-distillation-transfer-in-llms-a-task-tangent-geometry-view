@@ -8,8 +8,8 @@
 
 ## Scoring
 - [x] `scoring/reference.json`
-- [ ] Workspace validated after scores are produced
-- [ ] `scoring/scores.json`
+- [x] Workspace validated after scores are produced
+- [x] `scoring/scores.json`
 - [x] `scoring/EXPERIMENTS.md`
 - [x] `scoring/TARGETS.md`
 - [x] `scoring/CONSTRAINTS.md`
@@ -35,4 +35,4 @@
 
 ## Milestones
 - [x] `method_runs`
-- [ ] `core_claim`
+- [x] `core_claim`

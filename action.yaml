@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: false
-milestone: method_runs
-notes: "Run the full IMDB Flex-KD core experiment from clean checkpoints: 3 epochs, full train/test split, full gradient unit selection, artifact evaluation, and score comparison."
+action: done
+milestone: core_claim
+notes: "Reproduced the core Flex-KD claim on full IMDB: Flex-KD 88.46% vs FT 88.288% and KD 88.068% with the same 256-hidden student constraint; scoring and workspace validation pass."

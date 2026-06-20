@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -23,3 +23,8 @@
 - Job `3e2db799-d14` completed end-to-end on a bounded 1k/class IMDB split and wrote `scoring/scores.json`.
 - The actual Flex-KD pipeline ran: teacher fine-tuning, supervised and KD baselines, gradient-based unit selection, Flex-KD feature distillation, prediction artifacts, and artifact-only evaluation.
 - The bounded result did not support the core claim because Flex-KD scored 74.30%, below FT at 77.75% and KD at 81.30%; prepared a corrected full-scale retry rather than claiming `core_claim`.
+
+### [2026-06-20 04:57] - core_claim
+- Job `ea4d8016-872` completed the full IMDB core experiment with 22,500 training examples, 2,500 validation examples, 25,000 test examples, 3 teacher epochs, and 3 student epochs.
+- Flex-KD scored 88.46% test accuracy with a 256-hidden student, ahead of supervised FT at 88.288% and logit KD at 88.068% under the same hidden-size constraint.
+- `python validate.py --compare` passed, confirming `scoring/scores.json`, reference comparison, import separation, artifact-only evaluation, and absence of committed `shared/` paths.

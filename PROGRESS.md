@@ -9,22 +9,21 @@
 
 ## Results
 
-The method now runs end-to-end on a bounded 1k/class IMDB split from job `3e2db799-d14`.
+Job `ea4d8016-872` completed the full IMDB core experiment: 22,500 training examples, 2,500 validation examples, 25,000 test examples, 3 teacher epochs, and 3 student epochs. The method wrote checkpoint artifacts, prediction CSVs, `checkpoints/imdb_core/run_summary.json`, and `scoring/scores.json`.
 
 | Method | Accuracy |
 |---|---:|
-| Teacher | 88.65 |
-| Student FT | 77.75 |
-| Student KD | 81.30 |
-| Student Flex-KD | 74.30 |
+| Teacher | 91.892 |
+| Student FT | 88.288 |
+| Student KD | 88.068 |
+| Student Flex-KD | 88.460 |
 
-This establishes `method_runs` but not `core_claim`, because Flex-KD underperformed the student baselines in the bounded run.
+This establishes `core_claim`: Flex-KD improves over both supervised fine-tuning and logit KD while keeping the same 256-hidden student constraint. `python validate.py --compare` passed in the job after scoring.
 
 ## Remaining
 
-- Run the full IMDB 3-epoch job with corrected token-level Flex-KD correlation and inspect `scoring/scores.json`.
-- If Flex-KD still does not beat the student baselines, diagnose hyperparameters and architecture-substitution sensitivity and resubmit.
-- After a successful core result, update milestone and consider adding a second GLUE task or ablation if budget remains.
+- Higher milestones would require additional settings, such as more seeds, another GLUE classification dataset, the original TinyBERT-General-4L-312D checkpoint if an accessible canonical source is verified, or an ablation comparing selected functional units against a non-functional selection rule.
+- The paper reports 3-seed averages; this gym currently records one full-seed run for the core experiment.
 
 ## Issues
 
@@ -34,6 +33,7 @@ This establishes `method_runs` but not `core_claim`, because Flex-KD underperfor
 - The next submitted job uses a smaller 1k/class IMDB split and one training epoch to validate the complete Flex-KD pipeline within the expected job window. This is a scale-down for debugging; `scripts/reproduce.sh` remains the full core schedule.
 - Job `34e233ac-430` found a checkpointing issue: `safetensors` refused to save non-contiguous tensors from `google/bert_uncased_L-4_H-256_A-4`. `method/flexkd_classification.py` now saves checkpoints with PyTorch serialization and only treats directories with both config and weights as reusable checkpoints.
 - Job `3e2db799-d14` verified the pipeline but showed Flex-KD lagging baselines on the small one-epoch setting. The Flex-KD correlation loss now aligns all valid token features in the selected teacher subspace, rather than only the CLS vector, which better matches the paper's hidden-matrix formulation. The next run uses the full IMDB split and the paper's 3-epoch classification schedule.
+- Job `ea4d8016-872` completed that full run successfully and replaced the bounded debugging scores with the full IMDB scores in `scoring/scores.json`.
 
 ## Deviations from Paper
 
