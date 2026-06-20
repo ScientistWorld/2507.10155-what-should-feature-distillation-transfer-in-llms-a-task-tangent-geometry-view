@@ -3,19 +3,19 @@
     "imdb_bert_classification": {
       "results": {
         "student_flexkd": {
-          "accuracy": 74.3,
+          "accuracy": 88.46,
           "student_hidden_size": 256.0
         },
         "student_ft": {
-          "accuracy": 77.75,
+          "accuracy": 88.288,
           "student_hidden_size": 256.0
         },
         "student_kd": {
-          "accuracy": 81.3,
+          "accuracy": 88.068,
           "student_hidden_size": 256.0
         },
         "teacher": {
-          "accuracy": 88.65,
+          "accuracy": 91.892,
           "student_hidden_size": 768.0
         }
       }

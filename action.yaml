@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: true
-milestone: none
-notes: "Validate the repaired local BERT assets and run a bounded IMDB Flex-KD pipeline: teacher, FT/KD/Flex-KD students, gradient unit selection, evaluator, and score comparison."
+test: false
+milestone: method_runs
+notes: "Run the full IMDB Flex-KD core experiment from clean checkpoints: 3 epochs, full train/test split, full gradient unit selection, artifact evaluation, and score comparison."
