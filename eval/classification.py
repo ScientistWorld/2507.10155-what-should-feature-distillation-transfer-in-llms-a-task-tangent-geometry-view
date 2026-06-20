@@ -67,9 +67,13 @@ def hidden_size_for_method(method: str, pred_dir: Path, summary: dict) -> float:
         if "hidden_size" in config:
             return float(config["hidden_size"])
 
-    if method == "teacher":
-        return float(summary.get("teacher_hidden_size", 768))
-    return float(summary.get("student_hidden_size", 256))
+    by_method = summary.get("hidden_size", {})
+    if isinstance(by_method, dict) and method in by_method:
+        return float(by_method[method])
+    raise ValueError(
+        f"Missing hidden-size metadata for {method}. Provide {config_path} "
+        "with hidden_size or a run_summary.json hidden_size map."
+    )
 
 
 def bert_parameter_count_from_config(config: dict) -> float | None:
@@ -120,9 +124,10 @@ def parameter_count_for_method(method: str, pred_dir: Path, summary: dict) -> fl
     by_method = summary.get("parameter_count", {})
     if isinstance(by_method, dict) and method in by_method:
         return float(by_method[method])
-    if method == "teacher":
-        return float(summary.get("teacher_parameter_count", 109_000_000))
-    return float(summary.get("student_parameter_count", 11_000_000))
+    raise ValueError(
+        f"Missing parameter-count metadata for {method}. Provide {config_path} "
+        "with parameter_count or a run_summary.json parameter_count map."
+    )
 
 
 def score_prediction_file(pred_file: Path, pred_dir: Path, summary: dict) -> dict[str, float]:

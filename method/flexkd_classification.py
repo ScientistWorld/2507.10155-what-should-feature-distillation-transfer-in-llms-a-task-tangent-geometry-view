@@ -353,6 +353,12 @@ def main():
         "test_examples": len(test_examples),
         "student_hidden_size": flex_student.config.hidden_size,
         "teacher_hidden_size": teacher.config.hidden_size,
+        "hidden_size": {
+            "teacher": teacher.config.hidden_size,
+            "student_ft": ft_student.config.hidden_size,
+            "student_kd": kd_student.config.hidden_size,
+            "student_flexkd": flex_student.config.hidden_size,
+        },
         "parameter_count": {
             "teacher": parameter_count(teacher),
             "student_ft": parameter_count(ft_student),

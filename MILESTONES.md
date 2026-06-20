@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-06-20 05:26] - core_claim
+- Completed final verification of the packaged research gym.
+- Tightened method-agnostic documentation and evaluator capacity-metadata checks.
+- Verified download URLs, standalone evaluation scripts, train/test scoring artifacts, and `python validate.py --compare`.
+
 ### [2026-06-20 05:21] - core_claim
 - Hardened the reusable scoring output for the existing full IMDB core run.
 - `scores.json` now includes balanced accuracy, macro F1, student hidden size, and student parameter count, so the benefit and capacity-constraint sides of the claim are both measured.

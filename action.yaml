@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Validated the packaged Flex-KD core reproduction and hardened scores.json to include accuracy, balanced accuracy, macro F1, hidden size, and parameter count."
+notes: "Final verification passed: docs are method-agnostic, evaluators enforce capacity metadata, download URLs are verified, and validation passes."

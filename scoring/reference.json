@@ -1,7 +1,7 @@
 {
   "experiments": {
     "imdb_bert_classification": {
-      "description": "IMDB sentiment classification with BERT-base teacher distilled into a narrow BERT/TinyBERT-style student. The paper reports BERT-base 110M to TinyBERT 14M; this gym uses the same task and Flex-KD computation with a public 4-layer 256-hidden BERT student for reproducibility.",
+      "description": "IMDB sentiment classification with a large reference model and a compact submitted model. The paper reports BERT-base 110M to TinyBERT 14M; this gym uses the same task with a public 4-layer 256-hidden BERT-family compact model for reproducibility.",
       "weight": 1.0,
       "primary_metric": "accuracy",
       "metrics": {
