@@ -21,4 +21,4 @@
 - Produced prediction CSV artifacts and reusable evaluation through `scripts/evaluate.sh`.
 
 ## Stop Justification
-- Completed at milestone `core_claim`; higher milestones would require additional datasets, seeds, or ablations beyond the core IMDB reproduction.
+- Completed at milestone `core_claim`.
