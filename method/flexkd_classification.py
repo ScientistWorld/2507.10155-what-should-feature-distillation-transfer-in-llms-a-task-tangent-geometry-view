@@ -192,6 +192,32 @@ def correlation_loss(student_hidden, teacher_hidden, indices, attention_mask=Non
     return (1.0 - corr).square().mean()
 
 
+def selected_valid_tokens(hidden, attention_mask, indices=None):
+    if indices is not None:
+        hidden = hidden.index_select(dim=-1, index=indices.to(hidden.device))
+    if attention_mask is None:
+        return hidden.reshape(-1, hidden.shape[-1])
+    return hidden[attention_mask.bool()]
+
+
+def feature_alignment_loss(student_hidden, teacher_hidden, indices, attention_mask=None, loss_type: str = "correlation"):
+    if loss_type == "correlation":
+        return correlation_loss(student_hidden, teacher_hidden, indices, attention_mask)
+
+    s = selected_valid_tokens(student_hidden, attention_mask)
+    t = selected_valid_tokens(teacher_hidden, attention_mask, indices=indices)
+    width = min(s.shape[-1], t.shape[-1])
+    s = s[:, :width]
+    t = t[:, :width]
+    if loss_type == "mse":
+        return F.mse_loss(s, t)
+    if loss_type == "cosine":
+        numerator = (s * t).sum(dim=0)
+        denom = torch.sqrt((s.square().sum(dim=0) + 1e-8) * (t.square().sum(dim=0) + 1e-8))
+        return (1.0 - (numerator / denom)).mean()
+    raise ValueError(f"Unknown feature loss type: {loss_type}")
+
+
 def kd_loss(student_logits, teacher_logits, temperature: float = 2.0):
     log_p_s = F.log_softmax(student_logits / temperature, dim=-1)
     p_t = F.softmax(teacher_logits / temperature, dim=-1)
@@ -211,6 +237,7 @@ def train_distilled(
     alpha=0.5,
     beta=0.0,
     lam=0.5,
+    feature_loss_type="correlation",
 ):
     student.to(device)
     teacher.to(device)
@@ -238,11 +265,12 @@ def train_distilled(
             if beta:
                 loss = loss + beta * kd_loss(student_out.logits, teacher_out.logits)
             if flex_indices is not None:
-                loss = loss + alpha * correlation_loss(
+                loss = loss + alpha * feature_alignment_loss(
                     student_out.hidden_states[-1],
                     teacher_out.hidden_states[-1],
                     flex_indices,
                     batch["attention_mask"],
+                    feature_loss_type,
                 )
             opt.zero_grad(set_to_none=True)
             loss.backward()
@@ -271,6 +299,12 @@ def main():
     parser.add_argument("--max-length", type=int, default=256)
     parser.add_argument("--selection-batches", type=int, default=40)
     parser.add_argument("--seed", type=int, default=13)
+    parser.add_argument(
+        "--loss-ablation",
+        choices=("none", "mse", "cosine", "all"),
+        default="none",
+        help="Train Flex-KD feature-loss ablations using the same selected teacher coordinates.",
+    )
     args = parser.parse_args()
 
     set_seed(args.seed)
@@ -347,24 +381,60 @@ def main():
     flex_student.to(device)
     write_predictions(flex_student, test_loader, device, out_dir / "predictions" / "student_flexkd.csv")
 
+    ablation_students = {}
+    ablation_specs = []
+    if args.loss_ablation in ("mse", "all"):
+        ablation_specs.append(("student_flexkd_mse", "mse"))
+    if args.loss_ablation in ("cosine", "all"):
+        ablation_specs.append(("student_flexkd_cosine", "cosine"))
+    for method_name, loss_type in ablation_specs:
+        variant_dir = out_dir / method_name
+        if not checkpoint_complete(variant_dir):
+            variant_student = load_model(args.student_model)
+            train_distilled(
+                variant_student,
+                teacher,
+                train_loader,
+                val_loader,
+                args.epochs,
+                5e-5,
+                variant_dir,
+                device,
+                flex_indices=indices,
+                alpha=0.5,
+                beta=0.0,
+                lam=0.5,
+                feature_loss_type=loss_type,
+            )
+        variant_student = load_model(str(variant_dir))
+        variant_student.to(device)
+        write_predictions(variant_student, test_loader, device, out_dir / "predictions" / f"{method_name}.csv")
+        ablation_students[method_name] = variant_student
+
+    hidden_size = {
+        "teacher": teacher.config.hidden_size,
+        "student_ft": ft_student.config.hidden_size,
+        "student_kd": kd_student.config.hidden_size,
+        "student_flexkd": flex_student.config.hidden_size,
+    }
+    parameter_count_by_method = {
+        "teacher": parameter_count(teacher),
+        "student_ft": parameter_count(ft_student),
+        "student_kd": parameter_count(kd_student),
+        "student_flexkd": parameter_count(flex_student),
+    }
+    for method_name, student in ablation_students.items():
+        hidden_size[method_name] = student.config.hidden_size
+        parameter_count_by_method[method_name] = parameter_count(student)
+
     summary = {
         "train_examples": len(train_examples),
         "val_examples": len(val_examples),
         "test_examples": len(test_examples),
         "student_hidden_size": flex_student.config.hidden_size,
         "teacher_hidden_size": teacher.config.hidden_size,
-        "hidden_size": {
-            "teacher": teacher.config.hidden_size,
-            "student_ft": ft_student.config.hidden_size,
-            "student_kd": kd_student.config.hidden_size,
-            "student_flexkd": flex_student.config.hidden_size,
-        },
-        "parameter_count": {
-            "teacher": parameter_count(teacher),
-            "student_ft": parameter_count(ft_student),
-            "student_kd": parameter_count(kd_student),
-            "student_flexkd": parameter_count(flex_student),
-        },
+        "hidden_size": hidden_size,
+        "parameter_count": parameter_count_by_method,
         "flex_selected_units": int(indices.numel()),
     }
     (out_dir / "run_summary.json").write_text(json.dumps(summary, indent=2) + "\n")

@@ -12,4 +12,5 @@ scripts/method.sh \
   --teacher-epochs 3 \
   --epochs 3 \
   --batch-size 8 \
-  --selection-batches 999999
+  --selection-batches 999999 \
+  --loss-ablation all

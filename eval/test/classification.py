@@ -8,7 +8,10 @@ from pathlib import Path
 
 
 SLICE = "test"
-EXPERIMENT = "imdb_bert_classification"
+CORE_EXPERIMENT = "imdb_bert_classification"
+LOSS_ABLATION_EXPERIMENT = "imdb_loss_ablation"
+CORE_METHODS = {"teacher", "student_ft", "student_kd", "student_flexkd"}
+LOSS_ABLATION_METHODS = {"teacher", "student_flexkd_mse", "student_flexkd_cosine", "student_flexkd"}
 
 
 def load_rows(path: Path) -> list[dict[str, int]]:
@@ -145,17 +148,33 @@ def parameter_count_for_method(method: str, pred_dir: Path, summary: dict) -> fl
     )
 
 
-def methods_from_train_scores(train_scores: Path, pred_dir: Path) -> list[str]:
+def experiment_methods_from_predictions(pred_dir: Path) -> dict[str, list[str]]:
+    method_names = sorted(path.stem for path in pred_dir.glob("*.csv"))
+    core_methods = [method for method in method_names if method in CORE_METHODS]
+    loss_methods = [method for method in method_names if method in LOSS_ABLATION_METHODS]
+    experiments = {}
+    if core_methods:
+        experiments[CORE_EXPERIMENT] = core_methods
+    if {"student_flexkd_mse", "student_flexkd_cosine"}.intersection(loss_methods):
+        experiments[LOSS_ABLATION_EXPERIMENT] = loss_methods
+    return experiments
+
+
+def experiment_methods_from_train_scores(train_scores: Path, pred_dir: Path) -> dict[str, list[str]]:
     if not train_scores.exists():
-        return sorted(path.stem for path in pred_dir.glob("*.csv"))
+        return experiment_methods_from_predictions(pred_dir)
 
     data = json.loads(train_scores.read_text())
     experiments = data.get("experiments", {})
-    experiment = experiments.get(EXPERIMENT, {})
-    results = experiment.get("results", {})
-    if not isinstance(results, dict) or not results:
-        raise ValueError(f"No {EXPERIMENT} results found in {train_scores}")
-    return sorted(results)
+    out = {}
+    for experiment_name in (CORE_EXPERIMENT, LOSS_ABLATION_EXPERIMENT):
+        experiment = experiments.get(experiment_name, {})
+        results = experiment.get("results", {})
+        if isinstance(results, dict) and results:
+            out[experiment_name] = sorted(results)
+    if not out:
+        raise ValueError(f"No scored experiment results found in {train_scores}")
+    return out
 
 
 def score_prediction_file(pred_file: Path, pred_dir: Path, summary: dict) -> dict[str, float]:
@@ -184,16 +203,19 @@ def main() -> None:
     summary_path = pred_dir.parent / "run_summary.json"
     summary = json.loads(summary_path.read_text()) if summary_path.exists() else {}
 
-    method_names = methods_from_train_scores(Path(args.train_scores), pred_dir)
-    if not method_names:
+    methods_by_experiment = experiment_methods_from_train_scores(Path(args.train_scores), pred_dir)
+    if not methods_by_experiment:
         raise FileNotFoundError(f"No methods found in {pred_dir} or {args.train_scores}")
 
-    results = {}
-    for method in method_names:
-        pred_file = pred_dir / f"{method}.csv"
-        if not pred_file.exists():
-            raise FileNotFoundError(f"Missing prediction CSV for train-scored method {method}: {pred_file}")
-        results[method] = score_prediction_file(pred_file, pred_dir, summary)
+    experiments = {}
+    for experiment_name, method_names in methods_by_experiment.items():
+        results = {}
+        for method in method_names:
+            pred_file = pred_dir / f"{method}.csv"
+            if not pred_file.exists():
+                raise FileNotFoundError(f"Missing prediction CSV for train-scored method {method}: {pred_file}")
+            results[method] = score_prediction_file(pred_file, pred_dir, summary)
+        experiments[experiment_name] = {"results": results}
 
     output = {
         "metadata": {
@@ -201,11 +223,7 @@ def main() -> None:
             "split": "label-stratified odd ranks by example id",
             "matched_train_scores": str(args.train_scores),
         },
-        "experiments": {
-            EXPERIMENT: {
-                "results": results,
-            }
-        },
+        "experiments": experiments,
     }
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)

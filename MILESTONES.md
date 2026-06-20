@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-06-20 05:33] - core_claim
+- Prepared a paper-aligned IMDB loss-ablation expansion for MSE and cosine feature alignment using the same Flex-KD selected teacher coordinates.
+- Updated evaluation and scoring references so ablation prediction CSVs will score under `imdb_loss_ablation` without changing the already validated core experiment.
+- Current milestone remains `core_claim` until the ablation job completes and validates.
+
 ### [2026-06-20 05:26] - core_claim
 - Completed final verification of the packaged research gym.
 - Tightened method-agnostic documentation and evaluator capacity-metadata checks.

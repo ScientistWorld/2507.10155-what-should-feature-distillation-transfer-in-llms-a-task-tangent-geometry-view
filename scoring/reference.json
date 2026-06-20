@@ -2,7 +2,7 @@
   "experiments": {
     "imdb_bert_classification": {
       "description": "IMDB sentiment classification with a large reference model and a compact submitted model. The paper reports BERT-base 110M to TinyBERT 14M; this gym uses the same task with a public 4-layer 256-hidden BERT-family compact model for reproducibility.",
-      "weight": 1.0,
+      "weight": 0.7,
       "primary_metric": "accuracy",
       "metrics": {
         "accuracy": {
@@ -53,6 +53,64 @@
         "student_flexkd": {
           "type": "proposed",
           "accuracy": 90.60,
+          "student_hidden_size": 312,
+          "student_parameter_count": 14000000
+        }
+      }
+    },
+    "imdb_loss_ablation": {
+      "description": "IMDB Flex-KD feature-loss ablation from the paper's Table 6. The selected functional teacher subspace is held fixed while the feature-alignment loss changes.",
+      "weight": 0.3,
+      "primary_metric": "accuracy",
+      "metrics": {
+        "accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Held-out IMDB sentiment accuracy for each feature-alignment loss."
+        },
+        "balanced_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Unweighted mean of per-class recall on the same held-out IMDB split."
+        },
+        "macro_f1": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Macro-averaged F1 across sentiment classes."
+        },
+        "student_hidden_size": {
+          "higher_is_better": false,
+          "coefficient": -0.15,
+          "description": "Student hidden width, retained as a capacity constraint across ablation variants."
+        },
+        "student_parameter_count": {
+          "higher_is_better": false,
+          "coefficient": -0.25,
+          "description": "Model parameter count, retained as a capacity constraint across ablation variants."
+        }
+      },
+      "results": {
+        "teacher": {
+          "type": "baseline",
+          "accuracy": 94.14,
+          "student_hidden_size": 768,
+          "student_parameter_count": 110000000
+        },
+        "student_flexkd_mse": {
+          "type": "proposed",
+          "accuracy": 89.94,
+          "student_hidden_size": 312,
+          "student_parameter_count": 14000000
+        },
+        "student_flexkd_cosine": {
+          "type": "proposed",
+          "accuracy": 90.05,
+          "student_hidden_size": 312,
+          "student_parameter_count": 14000000
+        },
+        "student_flexkd": {
+          "type": "proposed",
+          "accuracy": 90.80,
           "student_hidden_size": 312,
           "student_parameter_count": 14000000
         }

@@ -10,6 +10,7 @@
 - [x] `scoring/reference.json`
 - [x] Workspace validated after scores are produced
 - [x] `scoring/scores.json`
+- [ ] `scoring/scores.json` includes completed loss-ablation scores
 - [x] `scoring/EXPERIMENTS.md`
 - [x] `scoring/TARGETS.md`
 - [x] `scoring/CONSTRAINTS.md`
@@ -36,3 +37,4 @@
 ## Milestones
 - [x] `method_runs`
 - [x] `core_claim`
+- [ ] `secondary_claims`
