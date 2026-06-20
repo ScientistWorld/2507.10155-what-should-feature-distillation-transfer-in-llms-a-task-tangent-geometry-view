@@ -21,6 +21,8 @@ Job `ea4d8016-872` completed the full IMDB core experiment: 22,500 training exam
 
 This establishes `core_claim`: Flex-KD improves over both supervised fine-tuning and logit KD while keeping the same 256-hidden student constraint. `python validate.py --compare` passed in the job after scoring.
 
+The workspace was revalidated on 2026-06-20 after the final documentation update. `python validate.py --compare` passes, and the evaluator reads the existing prediction CSVs rather than regenerating method outputs.
+
 ## Remaining
 
 - Higher milestones would require additional settings, such as more seeds, another GLUE classification dataset, the original TinyBERT-General-4L-312D checkpoint if an accessible canonical source is verified, or an ablation comparing selected functional units against a non-functional selection rule.
@@ -31,7 +33,7 @@ This establishes `core_claim`: Flex-KD improves over both supervised fine-tuning
 - Exact TinyBERT 312D weights were not used for the first reproduction pass; the job uses a public 4-layer 256-hidden BERT student to preserve the same teacher-student hidden mismatch with directly downloadable artifacts.
 - Audit found that the previous job script scaled down IMDB before trying the feasible full classification setting. `scripts/reproduce.sh` now uses the full IMDB train/test split, the paper's 3-epoch classification schedule, and a global unit-selection pass over the training split.
 - Job `06b0d159-b05` exposed a corrupt cached teacher tokenizer file: `special_tokens_map.json` contained the HuggingFace "Entry not found" response. The canonical `bert-base-uncased` repo does not provide that optional file, so `scripts/download.sh` no longer fetches it, uses `curl --fail`, and validates required JSON files before accepting an existing download.
-- The next submitted job uses a smaller 1k/class IMDB split and one training epoch to validate the complete Flex-KD pipeline within the expected job window. This is a scale-down for debugging; `scripts/reproduce.sh` remains the full core schedule.
+- A debugging job used a smaller 1k/class IMDB split and one training epoch to validate the complete Flex-KD pipeline within the expected job window. This was a scale-down for debugging; `scripts/reproduce.sh` now uses the full core schedule.
 - Job `34e233ac-430` found a checkpointing issue: `safetensors` refused to save non-contiguous tensors from `google/bert_uncased_L-4_H-256_A-4`. `method/flexkd_classification.py` now saves checkpoints with PyTorch serialization and only treats directories with both config and weights as reusable checkpoints.
 - Job `3e2db799-d14` verified the pipeline but showed Flex-KD lagging baselines on the small one-epoch setting. The Flex-KD correlation loss now aligns all valid token features in the selected teacher subspace, rather than only the CLS vector, which better matches the paper's hidden-matrix formulation. The next run uses the full IMDB split and the paper's 3-epoch classification schedule.
 - Job `ea4d8016-872` completed that full run successfully and replaced the bounded debugging scores with the full IMDB scores in `scoring/scores.json`.
