@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Audited fresh-clone artifact fetches; hardened ACL IMDB download validation and HTTP failure handling."
+notes: "Validated the packaged Flex-KD core reproduction and hardened scores.json to include accuracy, balanced accuracy, macro F1, hidden size, and parameter count."
