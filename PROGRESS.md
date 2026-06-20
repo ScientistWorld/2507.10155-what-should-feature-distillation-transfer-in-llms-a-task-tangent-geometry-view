@@ -9,11 +9,11 @@
 
 ## Results
 
-No reproduced results yet. The next submitted GPU job will train and evaluate the full IMDB core experiment.
+No reproduced results yet. Job `06b0d159-b05` failed before training while loading the teacher tokenizer.
 
 ## Remaining
 
-- Run the submitted job and inspect `scoring/scores.json`.
+- Run the next submitted GPU validation job and inspect `scoring/scores.json`.
 - If Flex-KD does not beat the student baselines, diagnose training scale/hyperparameters and resubmit.
 - After a successful core result, update milestone and consider adding a second GLUE task or ablation if budget remains.
 
@@ -21,6 +21,8 @@ No reproduced results yet. The next submitted GPU job will train and evaluate th
 
 - Exact TinyBERT 312D weights were not used for the first reproduction pass; the job uses a public 4-layer 256-hidden BERT student to preserve the same teacher-student hidden mismatch with directly downloadable artifacts.
 - Audit found that the previous job script scaled down IMDB before trying the feasible full classification setting. `scripts/reproduce.sh` now uses the full IMDB train/test split, the paper's 3-epoch classification schedule, and a global unit-selection pass over the training split.
+- Job `06b0d159-b05` exposed a corrupt cached teacher tokenizer file: `special_tokens_map.json` contained the HuggingFace "Entry not found" response. The canonical `bert-base-uncased` repo does not provide that optional file, so `scripts/download.sh` no longer fetches it, uses `curl --fail`, and validates required JSON files before accepting an existing download.
+- The next submitted job uses a smaller 1k/class IMDB split and one training epoch to validate the complete Flex-KD pipeline within the expected job window. This is a scale-down for debugging; `scripts/reproduce.sh` remains the full core schedule.
 
 ## Deviations from Paper
 
