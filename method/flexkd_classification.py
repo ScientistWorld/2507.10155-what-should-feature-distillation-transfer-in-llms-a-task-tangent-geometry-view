@@ -165,14 +165,20 @@ def estimate_functional_indices(teacher, loader, student_dim: int, device, max_b
     return torch.topk(scores, k=k, largest=True).indices.detach().cpu()
 
 
-def centered_cls(hidden):
-    cls = hidden[:, 0, :]
-    return cls - cls.mean(dim=0, keepdim=True)
+def centered_valid_tokens(hidden, attention_mask):
+    if attention_mask is None:
+        features = hidden.reshape(-1, hidden.shape[-1])
+    else:
+        features = hidden[attention_mask.bool()]
+    return features - features.mean(dim=0, keepdim=True)
 
 
-def correlation_loss(student_hidden, teacher_hidden, indices):
-    s = centered_cls(student_hidden)
-    t = centered_cls(teacher_hidden.index_select(dim=-1, index=indices.to(teacher_hidden.device)))
+def correlation_loss(student_hidden, teacher_hidden, indices, attention_mask=None):
+    s = centered_valid_tokens(student_hidden, attention_mask)
+    t = centered_valid_tokens(
+        teacher_hidden.index_select(dim=-1, index=indices.to(teacher_hidden.device)),
+        attention_mask,
+    )
     width = min(s.shape[-1], t.shape[-1])
     s = s[:, :width]
     t = t[:, :width]
@@ -232,6 +238,7 @@ def train_distilled(
                     student_out.hidden_states[-1],
                     teacher_out.hidden_states[-1],
                     flex_indices,
+                    batch["attention_mask"],
                 )
             opt.zero_grad(set_to_none=True)
             loss.backward()

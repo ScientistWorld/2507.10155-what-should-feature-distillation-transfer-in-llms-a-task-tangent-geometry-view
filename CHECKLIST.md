@@ -34,5 +34,5 @@
 - [x] Pretrained models downloaded or symlinked with portable fetches in `download.sh`
 
 ## Milestones
-- [ ] `method_runs`
+- [x] `method_runs`
 - [ ] `core_claim`

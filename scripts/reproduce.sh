@@ -4,6 +4,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+rm -rf checkpoints/imdb_core
+
 scripts/method.sh \
   --train-per-class 12500 \
   --test-per-class 12500 \
