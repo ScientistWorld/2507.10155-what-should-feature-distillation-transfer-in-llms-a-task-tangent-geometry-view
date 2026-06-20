@@ -86,6 +86,60 @@ def hidden_size_for_method(method: str, pred_dir: Path, summary: dict) -> float:
     return float(summary.get("student_hidden_size", 256))
 
 
+def bert_parameter_count_from_config(config: dict) -> float | None:
+    required = {
+        "vocab_size",
+        "hidden_size",
+        "max_position_embeddings",
+        "type_vocab_size",
+        "num_hidden_layers",
+        "intermediate_size",
+        "num_attention_heads",
+    }
+    if required.difference(config):
+        return None
+
+    vocab_size = int(config["vocab_size"])
+    hidden = int(config["hidden_size"])
+    max_positions = int(config["max_position_embeddings"])
+    type_vocab = int(config["type_vocab_size"])
+    layers = int(config["num_hidden_layers"])
+    intermediate = int(config["intermediate_size"])
+    num_labels = int(config.get("num_labels", 2))
+
+    embeddings = (vocab_size + max_positions + type_vocab) * hidden
+    embeddings += 2 * hidden
+
+    per_layer = 0
+    per_layer += 4 * ((hidden * hidden) + hidden)
+    per_layer += (hidden * intermediate) + intermediate
+    per_layer += (intermediate * hidden) + hidden
+    per_layer += 4 * hidden
+
+    pooler = (hidden * hidden) + hidden
+    classifier = (hidden * num_labels) + num_labels
+    return float(embeddings + (layers * per_layer) + pooler + classifier)
+
+
+def parameter_count_for_method(method: str, pred_dir: Path, summary: dict) -> float:
+    run_dir = pred_dir.parent
+    config_path = run_dir / method / "config.json"
+    if config_path.exists():
+        config = json.loads(config_path.read_text())
+        if "parameter_count" in config:
+            return float(config["parameter_count"])
+        estimated = bert_parameter_count_from_config(config)
+        if estimated is not None:
+            return estimated
+
+    by_method = summary.get("parameter_count", {})
+    if isinstance(by_method, dict) and method in by_method:
+        return float(by_method[method])
+    if method == "teacher":
+        return float(summary.get("teacher_parameter_count", 109_000_000))
+    return float(summary.get("student_parameter_count", 11_000_000))
+
+
 def methods_from_train_scores(train_scores: Path, pred_dir: Path) -> list[str]:
     if not train_scores.exists():
         return sorted(path.stem for path in pred_dir.glob("*.csv"))
@@ -110,6 +164,7 @@ def score_prediction_file(pred_file: Path, pred_dir: Path, summary: dict) -> dic
 
     metrics = classification_metrics(rows)
     metrics["student_hidden_size"] = hidden_size_for_method(pred_file.stem, pred_dir, summary)
+    metrics["student_parameter_count"] = parameter_count_for_method(pred_file.stem, pred_dir, summary)
     return metrics
 
 
