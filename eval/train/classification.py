@@ -1,0 +1,138 @@
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from collections import Counter
+from pathlib import Path
+
+
+SLICE = "train"
+EXPERIMENT = "imdb_bert_classification"
+
+
+def load_rows(path: Path) -> list[dict[str, int]]:
+    rows: list[dict[str, int]] = []
+    seen_ids: set[int] = set()
+    with path.open(newline="") as f:
+        reader = csv.DictReader(f)
+        required = {"id", "prediction", "label"}
+        missing = required.difference(reader.fieldnames or [])
+        if missing:
+            raise ValueError(f"{path} is missing columns: {sorted(missing)}")
+        for raw in reader:
+            row_id = int(raw["id"])
+            if row_id in seen_ids:
+                raise ValueError(f"Duplicate id {row_id} in {path}")
+            seen_ids.add(row_id)
+            rows.append(
+                {
+                    "id": row_id,
+                    "prediction": int(raw["prediction"]),
+                    "label": int(raw["label"]),
+                }
+            )
+    if not rows:
+        raise ValueError(f"No rows found in {path}")
+    return rows
+
+
+def stratified_half(rows: list[dict[str, int]]) -> list[dict[str, int]]:
+    by_label: dict[int, list[dict[str, int]]] = {}
+    for row in rows:
+        by_label.setdefault(row["label"], []).append(row)
+
+    selected: list[dict[str, int]] = []
+    for label_rows in by_label.values():
+        for rank, row in enumerate(sorted(label_rows, key=lambda item: item["id"])):
+            if rank % 2 == 0:
+                selected.append(row)
+    return sorted(selected, key=lambda item: item["id"])
+
+
+def classification_metrics(rows: list[dict[str, int]]) -> dict[str, float]:
+    labels = sorted({row["label"] for row in rows})
+    correct = sum(row["prediction"] == row["label"] for row in rows)
+    total = len(rows)
+
+    recalls: list[float] = []
+    f1s: list[float] = []
+    for label in labels:
+        tp = sum(row["prediction"] == label and row["label"] == label for row in rows)
+        fp = sum(row["prediction"] == label and row["label"] != label for row in rows)
+        fn = sum(row["prediction"] != label and row["label"] == label for row in rows)
+        support = tp + fn
+        recalls.append(tp / support if support else 0.0)
+        denom = (2 * tp) + fp + fn
+        f1s.append((2 * tp) / denom if denom else 0.0)
+
+    return {
+        "accuracy": 100.0 * correct / total,
+        "balanced_accuracy": 100.0 * sum(recalls) / len(recalls),
+        "macro_f1": 100.0 * sum(f1s) / len(f1s),
+    }
+
+
+def hidden_size_for_method(method: str, pred_dir: Path, summary: dict) -> float:
+    run_dir = pred_dir.parent
+    config_path = run_dir / method / "config.json"
+    if config_path.exists():
+        config = json.loads(config_path.read_text())
+        if "hidden_size" in config:
+            return float(config["hidden_size"])
+
+    if method == "teacher":
+        return float(summary.get("teacher_hidden_size", 768))
+    return float(summary.get("student_hidden_size", 256))
+
+
+def score_prediction_file(pred_file: Path, pred_dir: Path, summary: dict) -> dict[str, float]:
+    rows = stratified_half(load_rows(pred_file))
+    if not rows:
+        raise ValueError(f"Train split selected no rows from {pred_file}")
+
+    counts = Counter(row["label"] for row in rows)
+    if min(counts.values()) == 0:
+        raise ValueError(f"Train split has an empty label bucket for {pred_file}")
+
+    metrics = classification_metrics(rows)
+    metrics["student_hidden_size"] = hidden_size_for_method(pred_file.stem, pred_dir, summary)
+    return metrics
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--predictions-dir", default="checkpoints/imdb_core/predictions")
+    parser.add_argument("--output", default="scoring/scores_train.json")
+    args = parser.parse_args()
+
+    pred_dir = Path(args.predictions_dir)
+    summary_path = pred_dir.parent / "run_summary.json"
+    summary = json.loads(summary_path.read_text()) if summary_path.exists() else {}
+
+    results = {}
+    for pred_file in sorted(pred_dir.glob("*.csv")):
+        results[pred_file.stem] = score_prediction_file(pred_file, pred_dir, summary)
+
+    if not results:
+        raise FileNotFoundError(f"No prediction CSVs found in {pred_dir}")
+
+    output = {
+        "metadata": {
+            "slice": SLICE,
+            "split": "label-stratified even ranks by example id",
+        },
+        "experiments": {
+            EXPERIMENT: {
+                "results": results,
+            }
+        },
+    }
+    out_path = Path(args.output)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(output, indent=2) + "\n")
+    print(json.dumps(output, indent=2))
+
+
+if __name__ == "__main__":
+    main()

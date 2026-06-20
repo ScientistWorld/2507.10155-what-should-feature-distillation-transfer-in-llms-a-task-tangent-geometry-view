@@ -6,6 +6,16 @@
       "primary_metric": "accuracy",
       "metrics": {
         "accuracy": {"higher_is_better": true, "coefficient": 1.0},
+        "balanced_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Unweighted mean of per-class recall on IMDB sentiment labels, which catches methods that improve headline accuracy by favoring one class."
+        },
+        "macro_f1": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Macro-averaged F1 across sentiment classes, which rewards balanced precision and recall rather than a single majority-label shortcut."
+        },
         "student_hidden_size": {"higher_is_better": false, "coefficient": -0.15}
       },
       "results": {
