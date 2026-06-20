@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "IID label-stratified even/odd prediction-row split; 20 train metric values and 20 test metric values across 4 methods; student_flexkd accuracy train/test 88.088/88.832 (+0.744), no nulls, no forbidden paper-agreement metrics; capacity constraints are constant across slices by design."
+notes: "Audited fresh-clone artifact fetches; hardened ACL IMDB download validation and HTTP failure handling."
