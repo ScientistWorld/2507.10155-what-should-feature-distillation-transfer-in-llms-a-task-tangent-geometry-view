@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-06-20 05:21] - core_claim
+- Hardened the reusable scoring output for the existing full IMDB core run.
+- `scores.json` now includes balanced accuracy, macro F1, student hidden size, and student parameter count, so the benefit and capacity-constraint sides of the claim are both measured.
+- `python validate.py --compare` passes after the scoring update.
+
 ### [2026-06-20 05:04] - core_claim
 - Continued from the reset `method_runs` state and audited the implementation, evaluation, scripts, scoring files, and paper passages for Flex-KD.
 - Confirmed the method is not a surrogate: it implements global gradient-magnitude teacher coordinate selection, top-`d_S` subspace extraction, and correlation feature alignment with the paper's IMDB loss weights.

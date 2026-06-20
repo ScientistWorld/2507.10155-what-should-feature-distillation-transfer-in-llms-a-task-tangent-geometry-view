@@ -4,19 +4,31 @@
       "results": {
         "student_flexkd": {
           "accuracy": 88.46,
-          "student_hidden_size": 256.0
+          "balanced_accuracy": 88.46000000000001,
+          "macro_f1": 88.45960099762873,
+          "student_hidden_size": 256.0,
+          "student_parameter_count": 11171074.0
         },
         "student_ft": {
           "accuracy": 88.288,
-          "student_hidden_size": 256.0
+          "balanced_accuracy": 88.288,
+          "macro_f1": 88.27833151772376,
+          "student_hidden_size": 256.0,
+          "student_parameter_count": 11171074.0
         },
         "student_kd": {
           "accuracy": 88.068,
-          "student_hidden_size": 256.0
+          "balanced_accuracy": 88.068,
+          "macro_f1": 88.05107112081141,
+          "student_hidden_size": 256.0,
+          "student_parameter_count": 11171074.0
         },
         "teacher": {
           "accuracy": 91.892,
-          "student_hidden_size": 768.0
+          "balanced_accuracy": 91.892,
+          "macro_f1": 91.89197601322184,
+          "student_hidden_size": 768.0,
+          "student_parameter_count": 109483778.0
         }
       }
     }

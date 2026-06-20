@@ -72,6 +72,10 @@ def checkpoint_complete(out_dir: Path) -> bool:
     )
 
 
+def parameter_count(model) -> int:
+    return sum(param.numel() for param in model.parameters())
+
+
 def batch_to_device(batch, device):
     return {k: v.to(device) for k, v in batch.items()}
 
@@ -349,6 +353,12 @@ def main():
         "test_examples": len(test_examples),
         "student_hidden_size": flex_student.config.hidden_size,
         "teacher_hidden_size": teacher.config.hidden_size,
+        "parameter_count": {
+            "teacher": parameter_count(teacher),
+            "student_ft": parameter_count(ft_student),
+            "student_kd": parameter_count(kd_student),
+            "student_flexkd": parameter_count(flex_student),
+        },
         "flex_selected_units": int(indices.numel()),
     }
     (out_dir / "run_summary.json").write_text(json.dumps(summary, indent=2) + "\n")

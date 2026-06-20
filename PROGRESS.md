@@ -8,6 +8,7 @@
 - `eval/classification.py` scores prediction CSV artifacts without importing from `method/`.
 - Continuation audit on 2026-06-20 confirmed the implementation is a faithful scaled classification reproduction, the evaluator is independent, and the checked-in scores are regenerated from prediction CSVs by `scripts/evaluate.sh`.
 - A second continuation audit on 2026-06-20 rechecked the paper's Flex-KD equations against the code. The implementation preserves the paper's computational steps: one-time global gradient aggregation, top-`d_S` teacher unit selection, selected-subspace correlation loss, and the IMDB classification weights `alpha=0.5`, `beta=0`, `lambda=0.5`.
+- Packaging audit on 2026-06-20 updated `scripts/evaluate.sh`/`eval.classification` scoring output to include balanced accuracy, macro F1, student hidden size, and student parameter count from prediction artifacts plus checkpoint metadata. `python validate.py --compare` passes after this update.
 
 ## Results
 
@@ -21,6 +22,15 @@ Job `ea4d8016-872` completed the full IMDB core experiment: 22,500 training exam
 | Student Flex-KD | 88.460 |
 
 This establishes `core_claim`: Flex-KD improves over both supervised fine-tuning and logit KD while keeping the same 256-hidden student constraint. `python validate.py --compare` passed in the job after scoring.
+
+The refreshed scorer reports the following additional full-test metrics from the same prediction CSVs:
+
+| Method | Balanced Acc. | Macro F1 | Parameters |
+|---|---:|---:|---:|
+| Teacher | 91.892 | 91.892 | 109,483,778 |
+| Student FT | 88.288 | 88.278 | 11,171,074 |
+| Student KD | 88.068 | 88.051 | 11,171,074 |
+| Student Flex-KD | 88.460 | 88.460 | 11,171,074 |
 
 The workspace was revalidated on 2026-06-20 after the final documentation update. `python validate.py --compare` passes, and the evaluator reads the existing prediction CSVs rather than regenerating method outputs.
 

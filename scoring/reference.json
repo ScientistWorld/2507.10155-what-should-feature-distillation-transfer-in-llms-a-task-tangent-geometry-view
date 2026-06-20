@@ -32,10 +32,30 @@
         }
       },
       "results": {
-        "teacher": {"type": "baseline", "accuracy": 94.06, "student_hidden_size": 768},
-        "student_ft": {"type": "baseline", "accuracy": 89.24, "student_hidden_size": 312},
-        "student_kd": {"type": "baseline", "accuracy": 89.58, "student_hidden_size": 312},
-        "student_flexkd": {"type": "proposed", "accuracy": 90.60, "student_hidden_size": 312}
+        "teacher": {
+          "type": "baseline",
+          "accuracy": 94.06,
+          "student_hidden_size": 768,
+          "student_parameter_count": 110000000
+        },
+        "student_ft": {
+          "type": "baseline",
+          "accuracy": 89.24,
+          "student_hidden_size": 312,
+          "student_parameter_count": 14000000
+        },
+        "student_kd": {
+          "type": "baseline",
+          "accuracy": 89.58,
+          "student_hidden_size": 312,
+          "student_parameter_count": 14000000
+        },
+        "student_flexkd": {
+          "type": "proposed",
+          "accuracy": 90.60,
+          "student_hidden_size": 312,
+          "student_parameter_count": 14000000
+        }
       }
     }
   }
