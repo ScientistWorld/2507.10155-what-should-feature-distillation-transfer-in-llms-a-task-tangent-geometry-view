@@ -1,15 +1,5 @@
-# Paper's Method
+# Method
 
-How the paper approaches the problem, i.e. the paper's core contributions.
+Flex-KD estimates which final-layer teacher hidden coordinates most influence the teacher output. It computes gradients of the summed teacher log-probabilities with respect to the final hidden states, averages absolute gradient magnitudes over valid tokens and training examples, and selects the top coordinates matching the student hidden width.
 
-## Key Contribution
-
-<!-- What is the paper's main contribution? -->
-
-## Approach
-
-<!-- How does the paper solve the problem? Key ideas, architecture, algorithm. -->
-
-## Main Claims
-
-<!-- What are the paper's central claims? Which are primary vs. secondary? -->
+During student training, the selected teacher subspace is aligned to the student final hidden state with a batch correlation loss. The classification reproduction combines this Flex-KD feature loss with supervised cross-entropy using the paper's classification weights.

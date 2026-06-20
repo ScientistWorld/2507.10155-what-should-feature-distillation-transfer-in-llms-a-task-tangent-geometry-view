@@ -1,14 +1,5 @@
 # Overview
 
-- **Paper ID:** <!-- e.g. 1706.03762 -->
-- **Title:** <!-- e.g. Attention Is All You Need -->
-- **Domain:** <!-- e.g. Computer Vision / Object Detection -->
-- **TL;DR:** <!-- One sentence: what this paper does and why it matters -->
+The paper argues that feature distillation should transfer teacher directions that affect model outputs, rather than raw hidden states. Flex-KD implements this by selecting functionally important teacher hidden coordinates using gradients and aligning that selected subspace to a smaller student with a correlation loss.
 
-## Short Summary
-
-<!-- 3-5 sentences covering the problem, approach, and main findings -->
-
-## Key Results
-
-<!-- 2-3 bullet points: main findings or numbers in bullet points -->
+This workspace reproduces the core classification setting on IMDB with a BERT-base teacher and a smaller BERT student, including baseline predictions and reusable accuracy scoring.

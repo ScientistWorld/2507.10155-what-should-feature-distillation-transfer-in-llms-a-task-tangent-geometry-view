@@ -1,27 +1,40 @@
 #!/bin/bash
-# Download all data and models needed for this environment.
-#
-# Run on a node with internet access BEFORE building the container
-# or submitting compute jobs.
-#
-# This script should be idempotent — safe to run multiple times.
-# It should skip files that already exist.
-#
-# Update the storage estimate below as you add downloads.
-#
-# Estimated total download size: TODO GB
-# Estimated disk usage after extraction: TODO GB
-#
-# Download into workspace-local paths such as data/downloads/ or checkpoints/
-# so a future user with just the workspace can run this script and get
-# everything they need.
+# Estimated downloads: ~600 MB compressed/model files, ~1.1 GB after extraction.
 
-set -e
+set -euo pipefail
 
-cd "$(dirname "$0")"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
 
-# TODO: implement downloads
-# Examples:
-#   wget -nc https://example.com/dataset.tar.gz -P data/
-#   python -c "from huggingface_hub import snapshot_download; snapshot_download('model/name', local_dir='checkpoints/')"
-#   huggingface-cli download Qwen/Qwen3-1.7B --local-dir /checkpoints/Qwen3-1.7B
+mkdir -p data/downloads/models
+
+if [ ! -d data/downloads/aclImdb ]; then
+  mkdir -p data/downloads
+  curl -L https://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz -o data/downloads/aclImdb_v1.tar.gz
+  tar -xzf data/downloads/aclImdb_v1.tar.gz -C data/downloads
+fi
+
+download_hf_file() {
+  repo="$1"
+  file="$2"
+  out_dir="$3"
+  mkdir -p "$out_dir"
+  if [ ! -e "$out_dir/$file" ]; then
+    curl -L "https://huggingface.co/${repo}/resolve/main/${file}" -o "$out_dir/$file"
+  fi
+}
+
+if [ ! -e data/downloads/models/bert-base-uncased/config.json ]; then
+  download_hf_file bert-base-uncased config.json data/downloads/models/bert-base-uncased
+  download_hf_file bert-base-uncased tokenizer_config.json data/downloads/models/bert-base-uncased
+  download_hf_file bert-base-uncased special_tokens_map.json data/downloads/models/bert-base-uncased
+  download_hf_file bert-base-uncased vocab.txt data/downloads/models/bert-base-uncased
+  download_hf_file bert-base-uncased tokenizer.json data/downloads/models/bert-base-uncased
+  download_hf_file bert-base-uncased pytorch_model.bin data/downloads/models/bert-base-uncased
+fi
+
+if [ ! -e data/downloads/models/bert_uncased_L-4_H-256_A-4/config.json ]; then
+  download_hf_file google/bert_uncased_L-4_H-256_A-4 config.json data/downloads/models/bert_uncased_L-4_H-256_A-4
+  download_hf_file google/bert_uncased_L-4_H-256_A-4 vocab.txt data/downloads/models/bert_uncased_L-4_H-256_A-4
+  download_hf_file google/bert_uncased_L-4_H-256_A-4 pytorch_model.bin data/downloads/models/bert_uncased_L-4_H-256_A-4
+fi

@@ -2,36 +2,26 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Paper analysis completed for the core Flex-KD method and classification protocol.
+- IMDB data and required model files are downloaded or symlinked under `data/downloads/`.
+- `method/flexkd_classification.py` implements teacher fine-tuning, FT/KD baselines, Flex-KD global unit selection, and Flex-KD student training.
+- `eval/classification.py` scores prediction CSV artifacts without importing from `method/`.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+No reproduced results yet. The first submitted GPU job will train and evaluate the IMDB core experiment.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the submitted job and inspect `scoring/scores.json`.
+- If Flex-KD does not beat the student baselines, diagnose training scale/hyperparameters and resubmit.
+- After a successful core result, update milestone and consider adding a second GLUE task or ablation if budget remains.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- Exact TinyBERT 312D weights were not used for the first reproduction pass; the job uses a public 4-layer 256-hidden BERT student to preserve the same teacher-student hidden mismatch with directly downloadable artifacts.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- Paper setup: BERT-base teacher to TinyBERT-General-4L-312D on IMDB, 3 epochs and 3 seeds.
+- This reproduction pass: BERT-base teacher to `google/bert_uncased_L-4_H-256_A-4`, 2 epochs and one seed on a 5k-train/2k-test subset for the first job. The Flex-KD algorithm is unchanged: gradient-based global top-k teacher coordinate selection and correlation feature alignment.

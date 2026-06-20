@@ -16,4 +16,15 @@
 
 set -e
 
-# uv pip install --system <packages>
+if ! command -v uv >/dev/null 2>&1; then
+  python3 -m pip install uv
+fi
+
+uv pip install --system --index-url https://download.pytorch.org/whl/cu121 torch==2.4.1
+uv pip install --system \
+  transformers==4.44.2 \
+  accelerate==0.34.2 \
+  numpy==1.26.4 \
+  scikit-learn==1.5.2 \
+  tqdm==4.66.5 \
+  safetensors==0.4.5
