@@ -1,8 +1,13 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
+### [2026-06-20 04:58] - core_claim
+- Ran the full IMDB core experiment with BERT-base teacher and 4-layer 256-hidden BERT student.
+- Flex-KD used global gradient-magnitude teacher unit selection and correlation feature alignment, then improved student accuracy over supervised fine-tuning and logit KD under the same student-size constraint.
+- `python validate.py --compare` passes with reproduced scores in `scoring/scores.json`.
+
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `core_claim`.
