@@ -1,0 +1,135 @@
+{
+  "paper_id": "2507.10155",
+  "phase": "train",
+  "cohort": [
+    "claude-opus-4-8-xhigh",
+    "claude-opus-xhigh",
+    "gpt-5.6-sol-xhigh",
+    "gpt-5.6-terra-xhigh",
+    "gpt-5.6-luna-xhigh",
+    "gpt-5.5-xhigh",
+    "glm-5-xhigh",
+    "minimax-xhigh",
+    "grok-4.3-xhigh",
+    "gemini-3-pro-preview",
+    "gemini-3.1-flash-lite-preview",
+    "kimi-k2.6-thinking",
+    "mimo-pro-xhigh",
+    "deepseek-v4-pro-xhigh"
+  ],
+  "models_present": [
+    "gpt-5.5-xhigh",
+    "gpt-5.6-luna-xhigh",
+    "gpt-5.6-sol-xhigh",
+    "gpt-5.6-terra-xhigh"
+  ],
+  "n_models": 4,
+  "n_cells": 5,
+  "last_updated": "2026-08-11T00:43:29.900874+00:00",
+  "excluded": false,
+  "typical_spread": 1.5310893725275072,
+  "paper_baseline": 1.6127831821413854,
+  "cohort_raw": {
+    "gpt-5.5-xhigh": 1.8652063812278454,
+    "gpt-5.6-luna-xhigh": 0.29910372757314463,
+    "gpt-5.6-sol-xhigh": 2.3000391520111276,
+    "gpt-5.6-terra-xhigh": 1.9867834677534237
+  },
+  "cells": [
+    {
+      "experiment": "imdb_bert_classification",
+      "method": "student_flexkd",
+      "metric": "accuracy",
+      "source": 88.088,
+      "higher_is_better": true,
+      "coefficient": 0.21314010123972124,
+      "prior_weight": 1.0,
+      "spread": 1.5310893725275072,
+      "normalizer": 1.5310893725275072,
+      "effective_weight": 0.526310089667768,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 3.936000000000007,
+        "gpt-5.6-terra-xhigh": 3.4000000000000057,
+        "gpt-5.6-luna-xhigh": 0.5120000000000005,
+        "gpt-5.5-xhigh": 3.1920000000000073
+      }
+    },
+    {
+      "experiment": "imdb_bert_classification",
+      "method": "student_flexkd",
+      "metric": "balanced_accuracy",
+      "source": 88.088,
+      "higher_is_better": true,
+      "coefficient": 0.0852560404958885,
+      "prior_weight": 0.4,
+      "spread": 1.5310893725275072,
+      "normalizer": 1.5310893725275072,
+      "effective_weight": 0.21052403586710722,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 3.936000000000007,
+        "gpt-5.6-terra-xhigh": 3.4000000000000057,
+        "gpt-5.6-luna-xhigh": 0.5120000000000005,
+        "gpt-5.5-xhigh": 3.1920000000000073
+      }
+    },
+    {
+      "experiment": "imdb_bert_classification",
+      "method": "student_flexkd",
+      "metric": "macro_f1",
+      "source": 88.08767789081017,
+      "higher_is_better": true,
+      "coefficient": 0.06392887452890851,
+      "prior_weight": 0.3,
+      "spread": 1.5315094900839543,
+      "normalizer": 1.5315094900839543,
+      "effective_weight": 0.15790385653157124,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 3.93629959766389,
+        "gpt-5.6-terra-xhigh": 3.3998808242336196,
+        "gpt-5.6-luna-xhigh": 0.5111819951784327,
+        "gpt-5.5-xhigh": 3.1915710920654305
+      }
+    },
+    {
+      "experiment": "imdb_bert_classification",
+      "method": "student_flexkd",
+      "metric": "student_hidden_size",
+      "source": 256.0,
+      "higher_is_better": false,
+      "coefficient": 0.015985507592979092,
+      "prior_weight": 0.15,
+      "spread": 0.0,
+      "normalizer": 1.5310893725275072,
+      "effective_weight": 0.0394732567250826,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.0,
+        "gpt-5.6-terra-xhigh": 0.0,
+        "gpt-5.6-luna-xhigh": 0.0,
+        "gpt-5.5-xhigh": 0.0
+      }
+    },
+    {
+      "experiment": "imdb_bert_classification",
+      "method": "student_flexkd",
+      "metric": "student_parameter_count",
+      "source": 11171074.0,
+      "higher_is_better": false,
+      "coefficient": 0.026642512654965155,
+      "prior_weight": 0.25,
+      "spread": 0.0,
+      "normalizer": 1.5310893725275072,
+      "effective_weight": 0.065788761208471,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.0,
+        "gpt-5.6-terra-xhigh": 0.0,
+        "gpt-5.6-luna-xhigh": 0.0,
+        "gpt-5.5-xhigh": 0.0
+      }
+    }
+  ],
+  "mode": "innovate",
+  "pruned_cells": [],
+  "locked": true,
+  "locked_at": "2026-08-11T00:46:06.530473+00:00",
+  "locked_n_models": 4
+}
