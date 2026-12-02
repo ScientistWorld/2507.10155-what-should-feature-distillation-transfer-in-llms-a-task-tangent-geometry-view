@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "slice": "train",
+    "split": "label-stratified even ranks by example id"
+  },
+  "experiments": {
+    "imdb_bert_classification": {
+      "results": {
+        "student_flexkd": {
+          "accuracy": 88.304,
+          "balanced_accuracy": 88.304,
+          "macro_f1": 88.30398083724221,
+          "student_hidden_size": 256.0,
+          "student_parameter_count": 11171074.0
+        },
+        "student_ft": {
+          "accuracy": 88.168,
+          "balanced_accuracy": 88.168,
+          "macro_f1": 88.1679999242752,
+          "student_hidden_size": 256.0,
+          "student_parameter_count": 11171074.0
+        },
+        "student_kd": {
+          "accuracy": 88.296,
+          "balanced_accuracy": 88.29599999999999,
+          "macro_f1": 88.2953796738501,
+          "student_hidden_size": 256.0,
+          "student_parameter_count": 11171074.0
+        },
+        "teacher": {
+          "accuracy": 91.656,
+          "balanced_accuracy": 91.656,
+          "macro_f1": 91.65596662386649,
+          "student_hidden_size": 768.0,
+          "student_parameter_count": 109483778.0
+        }
+      }
+    }
+  }
+}
