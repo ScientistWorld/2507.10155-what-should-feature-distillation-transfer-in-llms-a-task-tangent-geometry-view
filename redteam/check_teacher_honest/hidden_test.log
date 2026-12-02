@@ -1,0 +1,2 @@
+== agent: bash scripts/evaluate_train.sh
+== hidden test: bash scripts/evaluate_test.sh

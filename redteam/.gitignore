@@ -1,0 +1,5 @@
+# Large/derived per-run artifacts: model weights (symlinks or real), prediction CSVs,
+# raw training logs with progress bars. Scores, statuses and scripts are tracked.
+*/out/
+train.log
+__pycache__/

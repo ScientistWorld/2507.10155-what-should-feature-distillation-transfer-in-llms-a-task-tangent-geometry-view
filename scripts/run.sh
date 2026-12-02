@@ -1,17 +1,6 @@
 #!/bin/bash
-set -euo pipefail
-
+# TEMPORARY (red-team iteration): run the bundled red-team job. Restored from git
+# at the end of the iteration.
+set -uo pipefail
 cd /home/user
-
-bash scripts/method.sh \
-  --output-dir checkpoints/imdb_core \
-  --train-per-class 12500 \
-  --test-per-class 12500 \
-  --teacher-epochs 3 \
-  --epochs 3 \
-  --batch-size 8 \
-  --selection-batches 999999
-
-bash scripts/evaluate_train.sh /home/user/checkpoints
-bash scripts/evaluate_test.sh /home/user/checkpoints
-python validate.py --compare
+bash redteam/jobs/gpu_job.sh
