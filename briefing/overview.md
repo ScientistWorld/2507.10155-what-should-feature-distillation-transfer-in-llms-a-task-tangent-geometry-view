@@ -1,5 +1,5 @@
 # Overview
 
-The paper argues that feature distillation should transfer teacher directions that affect model outputs, rather than raw hidden states. Flex-KD implements this by selecting functionally important teacher hidden coordinates using gradients and aligning that selected subspace to a smaller student with a correlation loss.
+The paper argues that feature distillation should transfer the teacher directions that affect its output, not raw hidden states. Flex-KD selects the teacher's last-layer coordinates with the largest average output-gradient magnitude, one per student unit, and aligns the student's hidden units to them with a per-unit correlation loss. It needs no projector.
 
-This workspace reproduces the core classification setting on IMDB with a BERT-base teacher and a smaller BERT student, including baseline predictions and reusable accuracy scoring.
+This gym reproduces the paper's IMDB classification setting: a BERT-base teacher and a TinyBERT-4L-312D student, with the paper's epochs, batch size, optimiser and loss weights, over 3 seeds. The evaluator loads each submitted student, checks its size from the weights, and runs it on IMDB test reviews that only the evaluator holds.

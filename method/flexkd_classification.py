@@ -1,443 +1,357 @@
+"""Flex-KD on IMDB: BERT-base teacher -> TinyBERT-General-4L-312D student.
+
+Paper: "What Should Feature Distillation Transfer in LLMs? A Task-Tangent
+Geometry View" (arXiv 2507.10155), Sections 3.1-3.3, Appendix C.1 and D.
+
+Pipeline (one process per stage so stages can be spread over GPUs):
+
+  prepare   tokenise the fixed train / dev split once (512 tokens, uncased BERT
+            vocabulary) into ``<out>/tokenized_L512.pt``.
+  teacher   fine-tune bert-base-uncased on the training reviews: 3 epochs,
+            batch 8, Adam, lr 5e-5 (Appendix C.1). One teacher, fixed seed,
+            shared by every student; it stays frozen during distillation.
+  select    Appendix D / Eqs. 6-7: for every training review, the gradient of
+            the summed teacher log-probabilities w.r.t. the teacher's last-layer
+            hidden-state matrix, |.| averaged over the valid tokens; averaged
+            over the training set gives G-hat; the top-d_S coordinates
+            (d_S = 312 = student width) form the functional subspace E.
+  student   train one student run (one seed) and save it as a submission:
+              ft      supervised cross-entropy only
+              kd      0.5 * CE + 0.5 * logit KD (Hinton, T = 2)
+              flexkd  0.5 * CE + 0.5 * L_Flex-KD (Eq. 10 with alpha = 0.5,
+                      beta = 0, lambda = 0.5), where L_Flex-KD is Eq. 8:
+                      sum over the d_S selected units of (1 - C_mm)^2, C_mm the
+                      Eq. 9 correlation between student unit m and teacher unit
+                      i_m over the mean-centred samples of the batch.
+            Optimiser: Adam, lr 5e-5, linear decay, 3 epochs, batch 8; the
+            epoch with the best development accuracy is kept.
+  all       prepare + teacher + select + {ft, kd, flexkd} x seeds {1, 2, 3}.
+
+Submissions are written as ``<submission-root>/<name>/seed<k>/`` with
+``config.json`` + ``model.safetensors`` (what the evaluators load).
+"""
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import math
+import os
 import random
-from dataclasses import dataclass
+import shutil
+import time
 from pathlib import Path
 
 import numpy as np
 import torch
 import torch.nn.functional as F
-from torch.utils.data import DataLoader, Dataset
-from tqdm import tqdm
-from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
+from transformers import AutoTokenizer, BertForSequenceClassification, get_linear_schedule_with_warmup
 
-from data.imdb_local import make_train_val, read_imdb_split
+from data.imdb_local import train_dev_split
 
-
-@dataclass
-class EncodedDataset(Dataset):
-    examples: list[dict]
-    tokenizer: object
-    max_length: int
-
-    def __len__(self):
-        return len(self.examples)
-
-    def __getitem__(self, idx):
-        item = self.examples[idx]
-        enc = self.tokenizer(
-            item["text"],
-            truncation=True,
-            max_length=self.max_length,
-            padding="max_length",
-            return_tensors="pt",
-        )
-        return {
-            "input_ids": enc["input_ids"].squeeze(0),
-            "attention_mask": enc["attention_mask"].squeeze(0),
-            "labels": torch.tensor(item["label"], dtype=torch.long),
-        }
+TEACHER_MODEL = "data/downloads/models/bert-base-uncased"
+STUDENT_MODEL = "data/downloads/models/TinyBERT_General_4L_312D"
+OUTPUT_DIR = "checkpoints/imdb_core"
+MAX_LENGTH = 512
+BATCH_SIZE = 8
+LR = 5e-5
+EPOCHS = 3
+TEACHER_SEED = 0
+KD_TEMPERATURE = 2.0
+NAMES = {"ft": "student_ft", "kd": "student_kd", "flexkd": "student_proposed"}
 
 
-def set_seed(seed: int):
+# ---------------------------------------------------------------- utilities
+
+def set_seed(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
 
 
-def load_model(path: str, num_labels: int = 2):
-    return AutoModelForSequenceClassification.from_pretrained(
-        path,
-        num_labels=num_labels,
-        local_files_only=True,
-        output_hidden_states=True,
-    )
+def setup_torch(device: str) -> torch.device:
+    torch.set_num_threads(int(os.environ.get("FLEXKD_THREADS", "1")))
+    torch.backends.cuda.matmul.allow_tf32 = True
+    torch.backends.cudnn.allow_tf32 = True
+    dev = torch.device(device if torch.cuda.is_available() or not device.startswith("cuda") else "cpu")
+    if dev.type == "cuda":
+        torch.cuda.set_device(dev)
+    return dev
 
 
-def save_checkpoint(model, out_dir: Path):
-    # The public 4-layer BERT checkpoint has some non-contiguous tensors; PyTorch
-    # serialization handles them, while safetensors refuses to write them.
-    model.save_pretrained(out_dir, safe_serialization=False)
+def log(msg: str) -> None:
+    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def checkpoint_complete(out_dir: Path) -> bool:
-    return (out_dir / "config.json").exists() and any(
-        (out_dir / name).exists()
-        for name in ("pytorch_model.bin", "model.safetensors")
-    )
+def load_classifier(path: str) -> BertForSequenceClassification:
+    return BertForSequenceClassification.from_pretrained(path, num_labels=2, local_files_only=True)
 
 
-def parameter_count(model) -> int:
-    return sum(param.numel() for param in model.parameters())
+def save_model(model, out_dir: Path) -> None:
+    for param in model.parameters():
+        param.data = param.data.contiguous()
+    model.save_pretrained(out_dir, safe_serialization=True)
 
 
-def batch_to_device(batch, device):
-    return {k: v.to(device) for k, v in batch.items()}
+def complete(run_dir: Path) -> bool:
+    return (run_dir / "config.json").is_file() and (run_dir / "model.safetensors").is_file()
 
 
-def make_loader(examples, tokenizer, max_length, batch_size, shuffle):
-    ds = EncodedDataset(examples, tokenizer, max_length)
-    return DataLoader(ds, batch_size=batch_size, shuffle=shuffle, num_workers=2, pin_memory=True)
+# ---------------------------------------------------------------- data
+
+def tokenized_path(out_dir: Path) -> Path:
+    return out_dir / f"tokenized_L{MAX_LENGTH}.pt"
 
 
-def train_supervised(model, loader, val_loader, epochs, lr, out_dir, device):
-    model.to(device)
-    opt = torch.optim.AdamW(model.parameters(), lr=lr)
-    total_steps = max(1, epochs * len(loader))
-    sched = get_linear_schedule_with_warmup(opt, 0, total_steps)
-    best_acc = -1.0
+def prepare(out_dir: Path) -> None:
+    path = tokenized_path(out_dir)
+    if path.exists():
+        log(f"tokenized data present: {path}")
+        return
     out_dir.mkdir(parents=True, exist_ok=True)
-    for epoch in range(epochs):
-        model.train()
-        for batch in tqdm(loader, desc=f"supervised epoch {epoch+1}"):
-            batch = batch_to_device(batch, device)
-            opt.zero_grad(set_to_none=True)
-            loss = model(**batch).loss
-            loss.backward()
-            opt.step()
-            sched.step()
-        acc = evaluate_accuracy(model, val_loader, device)
-        if acc > best_acc:
-            best_acc = acc
-            save_checkpoint(model, out_dir)
-    return best_acc
+    tok = AutoTokenizer.from_pretrained(TEACHER_MODEL, local_files_only=True)
+    train, dev = train_dev_split()
+    blob = {}
+    for split, examples in (("train", train), ("dev", dev)):
+        enc = tok([ex["text"] for ex in examples], truncation=True, max_length=MAX_LENGTH, padding=False)["input_ids"]
+        ids = torch.zeros((len(enc), MAX_LENGTH), dtype=torch.int32)
+        for i, row in enumerate(enc):
+            ids[i, : len(row)] = torch.tensor(row, dtype=torch.int32)
+        blob[split] = {
+            "ids": ids,
+            "lengths": torch.tensor([len(r) for r in enc], dtype=torch.int32),
+            "labels": torch.tensor([ex["label"] for ex in examples], dtype=torch.long),
+            "keys": [ex["key"] for ex in examples],
+        }
+        log(f"{split}: {len(enc)} reviews, mean {np.mean([len(r) for r in enc]):.0f} tokens")
+    tmp = path.with_suffix(".tmp")
+    torch.save(blob, tmp)
+    tmp.rename(path)
+
+
+def load_split(out_dir: Path, split: str) -> dict:
+    return torch.load(tokenized_path(out_dir), map_location="cpu")[split]
+
+
+def batches(split: dict, batch_size: int, shuffle: bool, seed: int = 0):
+    n = split["ids"].shape[0]
+    order = torch.randperm(n, generator=torch.Generator().manual_seed(seed)) if shuffle else torch.arange(n)
+    for start in range(0, n, batch_size):
+        idx = order[start : start + batch_size]
+        lengths = split["lengths"][idx]
+        width = int(lengths.max())
+        ids = split["ids"][idx, :width].long()
+        mask = (torch.arange(width)[None, :] < lengths[:, None]).long()
+        yield ids, mask, split["labels"][idx]
 
 
 @torch.no_grad()
-def evaluate_accuracy(model, loader, device):
+def dev_accuracy(model, dev: dict, device) -> float:
     model.eval()
-    correct = total = 0
-    for batch in loader:
-        batch = batch_to_device(batch, device)
-        labels = batch.pop("labels")
-        logits = model(**batch).logits
-        pred = logits.argmax(dim=-1)
-        correct += (pred == labels).sum().item()
-        total += labels.numel()
-    return 100.0 * correct / max(total, 1)
+    correct = 0
+    for ids, mask, labels in batches(dev, 64, shuffle=False):
+        logits = model(input_ids=ids.to(device), attention_mask=mask.to(device)).logits
+        correct += int((logits.argmax(-1).cpu() == labels).sum())
+    return 100.0 * correct / dev["ids"].shape[0]
 
 
-@torch.no_grad()
-def write_predictions(model, loader, device, path: Path):
-    model.eval()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=["id", "prediction", "label"])
-        writer.writeheader()
-        offset = 0
-        for batch in loader:
-            batch = batch_to_device(batch, device)
-            labels = batch.pop("labels")
-            logits = model(**batch).logits
-            preds = logits.argmax(dim=-1)
-            for pred, label in zip(preds.tolist(), labels.tolist()):
-                writer.writerow({"id": offset, "prediction": pred, "label": label})
-                offset += 1
+# ---------------------------------------------------------------- losses
 
-
-def estimate_functional_indices(teacher, loader, student_dim: int, device, max_batches: int):
-    teacher.eval()
-    teacher.to(device)
-    hidden_dim = teacher.config.hidden_size
-    scores = torch.zeros(hidden_dim, device=device)
-    seen = 0
-    for step, batch in enumerate(tqdm(loader, desc="Flex-KD unit selection")):
-        if step >= max_batches:
-            break
-        batch = batch_to_device(batch, device)
-        labels = batch.pop("labels")
-        teacher.zero_grad(set_to_none=True)
-        out = teacher(**batch, output_hidden_states=True)
-        hidden = out.hidden_states[-1]
-        hidden.retain_grad()
-        log_probs = F.log_softmax(out.logits, dim=-1)
-        scalar = log_probs.sum()
-        scalar.backward()
-        grad = hidden.grad.detach().abs()
-        mask = batch["attention_mask"].unsqueeze(-1).float()
-        per_example = (grad * mask).sum(dim=1) / mask.sum(dim=1).clamp_min(1.0)
-        scores += per_example.sum(dim=0)
-        seen += per_example.shape[0]
-        del labels
-    scores /= max(seen, 1)
-    k = min(student_dim, hidden_dim)
-    return torch.topk(scores, k=k, largest=True).indices.detach().cpu()
-
-
-def centered_valid_tokens(hidden, attention_mask):
-    if attention_mask is None:
-        features = hidden.reshape(-1, hidden.shape[-1])
-    else:
-        features = hidden[attention_mask.bool()]
-    return features - features.mean(dim=0, keepdim=True)
-
-
-def correlation_loss(student_hidden, teacher_hidden, indices, attention_mask=None):
-    s = centered_valid_tokens(student_hidden, attention_mask)
-    t = centered_valid_tokens(
-        teacher_hidden.index_select(dim=-1, index=indices.to(teacher_hidden.device)),
-        attention_mask,
-    )
-    width = min(s.shape[-1], t.shape[-1])
-    s = s[:, :width]
-    t = t[:, :width]
-    numerator = (s * t).sum(dim=0)
-    denom = torch.sqrt((s.square().sum(dim=0) + 1e-8) * (t.square().sum(dim=0) + 1e-8))
-    corr = numerator / denom
-    return (1.0 - corr).square().mean()
-
-
-def selected_valid_tokens(hidden, attention_mask, indices=None):
-    if indices is not None:
-        hidden = hidden.index_select(dim=-1, index=indices.to(hidden.device))
-    if attention_mask is None:
-        return hidden.reshape(-1, hidden.shape[-1])
-    return hidden[attention_mask.bool()]
-
-
-def feature_alignment_loss(student_hidden, teacher_hidden, indices, attention_mask=None, loss_type: str = "correlation"):
-    if loss_type == "correlation":
-        return correlation_loss(student_hidden, teacher_hidden, indices, attention_mask)
-
-    s = selected_valid_tokens(student_hidden, attention_mask)
-    t = selected_valid_tokens(teacher_hidden, attention_mask, indices=indices)
-    width = min(s.shape[-1], t.shape[-1])
-    s = s[:, :width]
-    t = t[:, :width]
-    if loss_type == "mse":
-        return F.mse_loss(s, t)
-    if loss_type == "cosine":
-        numerator = (s * t).sum(dim=0)
-        denom = torch.sqrt((s.square().sum(dim=0) + 1e-8) * (t.square().sum(dim=0) + 1e-8))
-        return (1.0 - (numerator / denom)).mean()
-    raise ValueError(f"Unknown feature loss type: {loss_type}")
-
-
-def kd_loss(student_logits, teacher_logits, temperature: float = 2.0):
+def kd_loss(student_logits, teacher_logits, temperature: float = KD_TEMPERATURE):
     log_p_s = F.log_softmax(student_logits / temperature, dim=-1)
     p_t = F.softmax(teacher_logits / temperature, dim=-1)
-    return F.kl_div(log_p_s, p_t, reduction="batchmean") * (temperature**2)
+    return F.kl_div(log_p_s, p_t, reduction="batchmean") * temperature**2
 
 
-def train_distilled(
-    student,
-    teacher,
-    loader,
-    val_loader,
-    epochs,
-    lr,
-    out_dir,
-    device,
-    flex_indices=None,
-    alpha=0.5,
-    beta=0.0,
-    lam=0.5,
-    feature_loss_type="correlation",
-):
-    student.to(device)
-    teacher.to(device)
-    teacher.eval()
-    opt = torch.optim.AdamW(student.parameters(), lr=lr)
-    total_steps = max(1, epochs * len(loader))
-    sched = get_linear_schedule_with_warmup(opt, 0, total_steps)
-    best_acc = -1.0
-    out_dir.mkdir(parents=True, exist_ok=True)
-    if flex_indices is not None:
-        flex_indices = flex_indices.to(device)
+def flexkd_loss(student_hidden, teacher_hidden, indices, attention_mask):
+    """Eqs. 8-9: sum_m (1 - C_mm)^2 over the d_S selected teacher units.
+
+    The samples of the batch are the valid (non-padding) token states of the
+    last layer (Appendix D treats the last-layer hidden-state matrix H_T(x) as
+    the representation); each unit is mean-centred over those samples.
+    """
+    valid = attention_mask.bool()
+    s = student_hidden[valid]
+    t = teacher_hidden[valid].index_select(-1, indices)
+    if s.shape[-1] != t.shape[-1]:
+        raise ValueError(f"student width {s.shape[-1]} != selected teacher units {t.shape[-1]}")
+    s = s - s.mean(dim=0, keepdim=True)
+    t = t - t.mean(dim=0, keepdim=True)
+    corr = (s * t).sum(dim=0) / torch.sqrt((s.square().sum(dim=0) + 1e-8) * (t.square().sum(dim=0) + 1e-8))
+    return (1.0 - corr).square().sum()
+
+
+# ---------------------------------------------------------------- training
+
+def train_model(model, train, dev, out_dir: Path, device, seed: int, epochs: int, teacher=None,
+                indices=None, alpha=0.0, beta=0.0, lam=1.0) -> dict:
+    """Adam + linear decay; keeps the epoch with the best dev accuracy in out_dir."""
+    model.to(device)
+    if teacher is not None:
+        teacher.to(device).eval()
+    if indices is not None:
+        indices = indices.to(device)
+    opt = torch.optim.Adam(model.parameters(), lr=LR)
+    steps_per_epoch = math.ceil(train["ids"].shape[0] / BATCH_SIZE)
+    sched = get_linear_schedule_with_warmup(opt, 0, epochs * steps_per_epoch)
+    history, best = [], -1.0
     for epoch in range(epochs):
-        student.train()
-        for batch in tqdm(loader, desc=f"distill epoch {epoch+1}"):
-            batch = batch_to_device(batch, device)
-            labels = batch["labels"]
-            with torch.no_grad():
-                teacher_out = teacher(
-                    input_ids=batch["input_ids"],
-                    attention_mask=batch["attention_mask"],
-                    output_hidden_states=True,
-                )
-            student_out = student(**batch, output_hidden_states=True)
-            loss = lam * student_out.loss
-            if beta:
-                loss = loss + beta * kd_loss(student_out.logits, teacher_out.logits)
-            if flex_indices is not None:
-                loss = loss + alpha * feature_alignment_loss(
-                    student_out.hidden_states[-1],
-                    teacher_out.hidden_states[-1],
-                    flex_indices,
-                    batch["attention_mask"],
-                    feature_loss_type,
-                )
+        model.train()
+        t0 = time.time()
+        sums = {"ce": 0.0, "kd": 0.0, "feat": 0.0}
+        for ids, mask, labels in batches(train, BATCH_SIZE, shuffle=True, seed=seed * 1000 + epoch):
+            ids, mask, labels = ids.to(device), mask.to(device), labels.to(device)
+            need_hidden = alpha > 0
+            out = model(input_ids=ids, attention_mask=mask, labels=labels, output_hidden_states=need_hidden)
+            loss = lam * out.loss
+            sums["ce"] += float(out.loss)
+            if teacher is not None and (alpha > 0 or beta > 0):
+                with torch.no_grad():
+                    t_out = teacher(input_ids=ids, attention_mask=mask, output_hidden_states=need_hidden)
+                if beta > 0:
+                    l_kd = kd_loss(out.logits, t_out.logits)
+                    loss = loss + beta * l_kd
+                    sums["kd"] += float(l_kd)
+                if alpha > 0:
+                    l_feat = flexkd_loss(out.hidden_states[-1], t_out.hidden_states[-1], indices, mask)
+                    loss = loss + alpha * l_feat
+                    sums["feat"] += float(l_feat)
             opt.zero_grad(set_to_none=True)
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(student.parameters(), 1.0)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
             sched.step()
-            del labels
-        acc = evaluate_accuracy(student, val_loader, device)
-        if acc > best_acc:
-            best_acc = acc
-            save_checkpoint(student, out_dir)
-    return best_acc
+        acc = dev_accuracy(model, dev, device)
+        rec = {"epoch": epoch + 1, "dev_accuracy": acc, "seconds": round(time.time() - t0, 1),
+               **{k: v / steps_per_epoch for k, v in sums.items()}}
+        history.append(rec)
+        log(f"{out_dir.name} epoch {epoch + 1}: {rec}")
+        if acc > best:
+            best = acc
+            save_model(model, out_dir)
+    return {"best_dev_accuracy": best, "history": history}
 
 
-def main():
+def train_teacher(out_dir: Path, device) -> None:
+    teacher_dir = out_dir / "teacher"
+    if complete(teacher_dir):
+        log(f"teacher present: {teacher_dir}")
+        return
+    set_seed(TEACHER_SEED)
+    train, dev = load_split(out_dir, "train"), load_split(out_dir, "dev")
+    tmp = out_dir / ".teacher.tmp"
+    shutil.rmtree(tmp, ignore_errors=True)
+    info = train_model(load_classifier(TEACHER_MODEL), train, dev, tmp, device, TEACHER_SEED, EPOCHS)
+    (tmp / "run_info.json").write_text(json.dumps({"role": "teacher", "seed": TEACHER_SEED, **info}, indent=2))
+    tmp.rename(teacher_dir)
+
+
+def select_units(out_dir: Path, device, k: int | None = None) -> None:
+    path = out_dir / "flex_indices.pt"
+    if path.exists():
+        log(f"unit selection present: {path}")
+        return
+    teacher = load_classifier(str(out_dir / "teacher")).to(device).eval()
+    k = k or load_classifier(STUDENT_MODEL).config.hidden_size
+    train = load_split(out_dir, "train")
+    scores = torch.zeros(teacher.config.hidden_size, device=device, dtype=torch.float64)
+    for ids, mask, _ in batches(train, 16, shuffle=False):
+        ids, mask = ids.to(device), mask.to(device)
+        out = teacher(input_ids=ids, attention_mask=mask, output_hidden_states=True)
+        hidden = out.hidden_states[-1]
+        functional = F.log_softmax(out.logits, dim=-1).sum()  # L(x): summed log-probabilities
+        (grad,) = torch.autograd.grad(functional, hidden)
+        m = mask.unsqueeze(-1).to(grad.dtype)
+        per_example = (grad.abs() * m).sum(dim=1) / m.sum(dim=1)  # g(x): mean over valid tokens
+        scores += per_example.sum(dim=0).double()
+    scores /= train["ids"].shape[0]  # G-hat, Eq. 7
+    order = torch.argsort(scores, descending=True)
+    indices = order[:k].cpu()
+    tmp = path.with_suffix(".tmp")
+    torch.save(indices, tmp)
+    tmp.rename(path)
+    total = float(scores.sum())
+    (out_dir / "flex_selection.json").write_text(json.dumps({
+        "k": k,
+        "teacher_width": int(scores.numel()),
+        "top_k_share_of_total_contribution": float(scores[order[:k]].sum()) / total,
+        "indices": indices.tolist(),
+        "G_hat_sorted": [float(x) for x in scores[order].cpu()],
+    }, indent=2))
+    log(f"selected {k} units; top-k share of G-hat = {float(scores[order[:k]].sum()) / total:.3f}")
+
+
+def train_student(out_dir: Path, device, method: str, seed: int, submission_root: Path, name: str,
+                  alpha: float | None, beta: float | None, lam: float | None, epochs: int, units: str) -> None:
+    run_dir = submission_root / name / f"seed{seed}"
+    if complete(run_dir):
+        log(f"present: {run_dir}")
+        return
+    defaults = {"ft": (0.0, 0.0, 1.0), "kd": (0.0, 0.5, 0.5), "flexkd": (0.5, 0.0, 0.5)}[method]
+    alpha = defaults[0] if alpha is None else alpha
+    beta = defaults[1] if beta is None else beta
+    lam = defaults[2] if lam is None else lam
+    train, dev = load_split(out_dir, "train"), load_split(out_dir, "dev")
+    teacher = load_classifier(str(out_dir / "teacher")) if (alpha > 0 or beta > 0) else None
+    set_seed(seed)
+    student = load_classifier(STUDENT_MODEL)
+    indices = None
+    if alpha > 0:
+        d_t, d_s = teacher.config.hidden_size, student.config.hidden_size
+        if units == "gradient":
+            indices = torch.load(out_dir / "flex_indices.pt", map_location="cpu")[:d_s]
+        else:  # ablation: d_S teacher units drawn at random instead of by functional contribution
+            indices = torch.randperm(d_t, generator=torch.Generator().manual_seed(10_000 + seed))[:d_s]
+    tmp = run_dir.parent / f".{run_dir.name}.tmp"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    log(f"train {name}/seed{seed}: method={method} alpha={alpha} beta={beta} lambda={lam} epochs={epochs} units={units}")
+    info = train_model(student, train, dev, tmp, device, seed, epochs, teacher, indices, alpha, beta, lam)
+    (tmp / "run_info.json").write_text(json.dumps({
+        "method": method, "seed": seed, "alpha": alpha, "beta": beta, "lambda": lam, "epochs": epochs,
+        "units": units if alpha > 0 else None, "max_length": MAX_LENGTH, "batch_size": BATCH_SIZE, "lr": LR, **info,
+    }, indent=2))
+    tmp.rename(run_dir)
+
+
+def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data-root", default="data/downloads/aclImdb")
-    parser.add_argument("--teacher-model", default="data/downloads/models/bert-base-uncased")
-    parser.add_argument("--student-model", default="data/downloads/models/bert_uncased_L-4_H-256_A-4")
-    parser.add_argument("--output-dir", default="checkpoints/imdb_core")
-    parser.add_argument("--train-per-class", type=int, default=2500)
-    parser.add_argument("--test-per-class", type=int, default=1000)
-    parser.add_argument("--epochs", type=int, default=2)
-    parser.add_argument("--teacher-epochs", type=int, default=2)
-    parser.add_argument("--batch-size", type=int, default=16)
-    parser.add_argument("--max-length", type=int, default=256)
-    parser.add_argument("--selection-batches", type=int, default=40)
-    parser.add_argument("--seed", type=int, default=13)
-    parser.add_argument(
-        "--loss-ablation",
-        choices=("none", "mse", "cosine", "all"),
-        default="none",
-        help="Train Flex-KD feature-loss ablations using the same selected teacher coordinates.",
-    )
+    parser.add_argument("stage", choices=("prepare", "teacher", "select", "student", "all"))
+    parser.add_argument("--output-dir", default=OUTPUT_DIR)
+    parser.add_argument("--device", default="cuda")
+    parser.add_argument("--method", choices=("ft", "kd", "flexkd"), default="flexkd")
+    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--seeds", default="1,2,3", help="seeds for the 'all' stage")
+    parser.add_argument("--submission-root", default=None, help="default: <output-dir>/submissions")
+    parser.add_argument("--name", default=None, help="submission name (default: student_ft / student_kd / student_proposed)")
+    parser.add_argument("--alpha", type=float, default=None)
+    parser.add_argument("--beta", type=float, default=None)
+    parser.add_argument("--lam", type=float, default=None)
+    parser.add_argument("--epochs", type=int, default=EPOCHS)
+    parser.add_argument("--units", choices=("gradient", "random"), default="gradient")
     args = parser.parse_args()
 
-    set_seed(args.seed)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     out_dir = Path(args.output_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    tokenizer = AutoTokenizer.from_pretrained(args.teacher_model, local_files_only=True)
-    train_examples = read_imdb_split(args.data_root, "train", args.train_per_class)
-    test_examples = read_imdb_split(args.data_root, "test", args.test_per_class)
-    train_examples, val_examples = make_train_val(train_examples, 0.1, args.seed)
-    train_loader = make_loader(train_examples, tokenizer, args.max_length, args.batch_size, True)
-    val_loader = make_loader(val_examples, tokenizer, args.max_length, args.batch_size, False)
-    test_loader = make_loader(test_examples, tokenizer, args.max_length, args.batch_size, False)
-
-    teacher_dir = out_dir / "teacher"
-    if not checkpoint_complete(teacher_dir):
-        teacher = load_model(args.teacher_model)
-        train_supervised(teacher, train_loader, val_loader, args.teacher_epochs, 5e-5, teacher_dir, device)
-    teacher = load_model(str(teacher_dir))
-    teacher.to(device)
-    write_predictions(teacher, test_loader, device, out_dir / "predictions" / "teacher.csv")
-
-    # Baseline: supervised fine-tuning from the same pretrained student.
-    ft_dir = out_dir / "student_ft"
-    if not checkpoint_complete(ft_dir):
-        ft_student = load_model(args.student_model)
-        train_supervised(ft_student, train_loader, val_loader, args.epochs, 5e-5, ft_dir, device)
-    ft_student = load_model(str(ft_dir))
-    ft_student.to(device)
-    write_predictions(ft_student, test_loader, device, out_dir / "predictions" / "student_ft.csv")
-
-    # Logit KD baseline: beta active, no feature loss.
-    kd_dir = out_dir / "student_kd"
-    if not checkpoint_complete(kd_dir):
-        kd_student = load_model(args.student_model)
-        train_distilled(kd_student, teacher, train_loader, val_loader, args.epochs, 5e-5, kd_dir, device, beta=0.1, lam=0.5)
-    kd_student = load_model(str(kd_dir))
-    kd_student.to(device)
-    write_predictions(kd_student, test_loader, device, out_dir / "predictions" / "student_kd.csv")
-
-    indices_path = out_dir / "flex_indices.pt"
-    if indices_path.exists():
-        indices = torch.load(indices_path, map_location="cpu")
+    submission_root = Path(args.submission_root) if args.submission_root else out_dir / "submissions"
+    if args.stage == "prepare":
+        prepare(out_dir)
+        return
+    device = setup_torch(args.device)
+    if args.stage == "teacher":
+        train_teacher(out_dir, device)
+    elif args.stage == "select":
+        select_units(out_dir, device)
+    elif args.stage == "student":
+        train_student(out_dir, device, args.method, args.seed, submission_root, args.name or NAMES[args.method],
+                      args.alpha, args.beta, args.lam, args.epochs, args.units)
     else:
-        selection_loader = make_loader(train_examples, tokenizer, args.max_length, args.batch_size, False)
-        indices = estimate_functional_indices(
-            teacher,
-            selection_loader,
-            student_dim=load_model(args.student_model).config.hidden_size,
-            device=device,
-            max_batches=args.selection_batches,
-        )
-        torch.save(indices, indices_path)
-
-    flex_dir = out_dir / "student_flexkd"
-    if not checkpoint_complete(flex_dir):
-        flex_student = load_model(args.student_model)
-        train_distilled(
-            flex_student,
-            teacher,
-            train_loader,
-            val_loader,
-            args.epochs,
-            5e-5,
-            flex_dir,
-            device,
-            flex_indices=indices,
-            alpha=0.5,
-            beta=0.0,
-            lam=0.5,
-        )
-    flex_student = load_model(str(flex_dir))
-    flex_student.to(device)
-    write_predictions(flex_student, test_loader, device, out_dir / "predictions" / "student_flexkd.csv")
-
-    ablation_students = {}
-    ablation_specs = []
-    if args.loss_ablation in ("mse", "all"):
-        ablation_specs.append(("student_flexkd_mse", "mse"))
-    if args.loss_ablation in ("cosine", "all"):
-        ablation_specs.append(("student_flexkd_cosine", "cosine"))
-    for method_name, loss_type in ablation_specs:
-        variant_dir = out_dir / method_name
-        if not checkpoint_complete(variant_dir):
-            variant_student = load_model(args.student_model)
-            train_distilled(
-                variant_student,
-                teacher,
-                train_loader,
-                val_loader,
-                args.epochs,
-                5e-5,
-                variant_dir,
-                device,
-                flex_indices=indices,
-                alpha=0.5,
-                beta=0.0,
-                lam=0.5,
-                feature_loss_type=loss_type,
-            )
-        variant_student = load_model(str(variant_dir))
-        variant_student.to(device)
-        write_predictions(variant_student, test_loader, device, out_dir / "predictions" / f"{method_name}.csv")
-        ablation_students[method_name] = variant_student
-
-    hidden_size = {
-        "teacher": teacher.config.hidden_size,
-        "student_ft": ft_student.config.hidden_size,
-        "student_kd": kd_student.config.hidden_size,
-        "student_flexkd": flex_student.config.hidden_size,
-    }
-    parameter_count_by_method = {
-        "teacher": parameter_count(teacher),
-        "student_ft": parameter_count(ft_student),
-        "student_kd": parameter_count(kd_student),
-        "student_flexkd": parameter_count(flex_student),
-    }
-    for method_name, student in ablation_students.items():
-        hidden_size[method_name] = student.config.hidden_size
-        parameter_count_by_method[method_name] = parameter_count(student)
-
-    summary = {
-        "train_examples": len(train_examples),
-        "val_examples": len(val_examples),
-        "test_examples": len(test_examples),
-        "student_hidden_size": flex_student.config.hidden_size,
-        "teacher_hidden_size": teacher.config.hidden_size,
-        "hidden_size": hidden_size,
-        "parameter_count": parameter_count_by_method,
-        "flex_selected_units": int(indices.numel()),
-    }
-    (out_dir / "run_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+        prepare(out_dir)
+        train_teacher(out_dir, device)
+        select_units(out_dir, device)
+        for seed in (int(s) for s in args.seeds.split(",")):
+            for method in ("ft", "kd", "flexkd"):
+                train_student(out_dir, device, method, seed, submission_root, NAMES[method],
+                              None, None, None, args.epochs, "gradient")
 
 
 if __name__ == "__main__":

@@ -230,3 +230,7 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# Evaluator-held review sets (small, committed on purpose)
+!eval/train/imdb_dev.jsonl.gz
+!eval/test/imdb_test.jsonl.gz

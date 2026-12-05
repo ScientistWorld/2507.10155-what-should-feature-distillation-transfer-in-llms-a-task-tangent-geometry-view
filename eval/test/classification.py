@@ -1,229 +1,332 @@
+"""Hidden-test evaluator: IMDB sentiment with a compact BERT student.
+
+Usage: python -m eval.test.classification [--submissions-root DIR] [--output FILE]
+
+What it scores
+--------------
+Every directory ``<submissions-root>/<method>/`` is one method. It must hold
+exactly ``RUNS_PER_METHOD`` run directories (independent training seeds), each a
+Hugging Face ``BertForSequenceClassification`` checkpoint saved with
+``save_pretrained(..., safe_serialization=True)``: ``config.json`` +
+``model.safetensors``. Nothing else the method wrote is read: no prediction
+files, no metadata, no reported numbers.
+
+For every run the evaluator
+  1. checks the capacity gate on the config and on the model it instantiates
+     (BERT encoder, width <= 312, <= 4 layers, FFN <= 1200, <= 512 positions,
+     <= 14,350,874 parameters counted from the instantiated tensors, 2 labels,
+     the standard 30,522-token uncased vocabulary, every weight present);
+  2. tokenises the hidden IMDB test reviews held in this directory itself
+     (fixed uncased BERT vocabulary, ``[CLS] review [SEP]``, truncated to 512
+     tokens) and runs the model on them;
+  3. computes accuracy and macro-F1 against labels held in this directory.
+
+A method's score is the mean over its runs. A method fails, and gets the worst
+value (0) in every scored metric, if any run fails the gate, cannot be loaded,
+produces a non-finite logit, if it does not have exactly ``RUNS_PER_METHOD``
+runs, or if two of its runs agree on >= 99.9% of the test reviews (copies of
+one model instead of independent seeds). ``student_proposed`` is always
+reported: if it is missing it gets the worst values.
+
+The output file is deleted before scoring starts, so a crash never leaves an
+older file behind; on an internal crash every known method gets worst values.
+"""
 from __future__ import annotations
 
 import argparse
-import csv
+import gzip
+import itertools
 import json
-from collections import Counter
+import os
+import sys
+import time
+import traceback
 from pathlib import Path
 
-
+HERE = Path(__file__).resolve().parent
 SLICE = "test"
-CORE_EXPERIMENT = "imdb_bert_classification"
-CORE_METHODS = {"teacher", "student_ft", "student_kd", "student_flexkd"}
+DATA_FILE = HERE / "imdb_test.jsonl.gz"
+VOCAB_FILE = HERE / "vocab.txt"
+DEFAULT_ROOT = "checkpoints/imdb_core/submissions"
+DEFAULT_OUTPUT = "scoring/scores_test.json"
+
+EXPERIMENT = "imdb_bert_classification"
+REQUIRED_METHODS = ("student_proposed",)
+RUNS_PER_METHOD = 3
+MAX_LENGTH = 512
+VOCAB_SIZE = 30522
+NUM_LABELS = 2
+CAPS = {
+    "hidden_size": 312,
+    "num_hidden_layers": 4,
+    "intermediate_size": 1200,
+    "max_position_embeddings": 512,
+    "type_vocab_size": 2,
+}
+MAX_PARAMETERS = 14_350_874  # TinyBERT-General-4L-312D with a 2-way classifier head
+DUPLICATE_AGREEMENT = 0.999
+METRICS = ("accuracy", "macro_f1")
+WORST = {"accuracy": 0.0, "macro_f1": 0.0}
 
 
-def load_rows(path: Path) -> list[dict[str, int]]:
-    rows: list[dict[str, int]] = []
-    seen_ids: set[int] = set()
-    with path.open(newline="") as f:
-        reader = csv.DictReader(f)
-        required = {"id", "prediction", "label"}
-        missing = required.difference(reader.fieldnames or [])
-        if missing:
-            raise ValueError(f"{path} is missing columns: {sorted(missing)}")
-        for raw in reader:
-            row_id = int(raw["id"])
-            if row_id in seen_ids:
-                raise ValueError(f"Duplicate id {row_id} in {path}")
-            seen_ids.add(row_id)
-            rows.append(
-                {
-                    "id": row_id,
-                    "prediction": int(raw["prediction"]),
-                    "label": int(raw["label"]),
-                }
-            )
-    if not rows:
-        raise ValueError(f"No rows found in {path}")
-    return rows
+class RunFailure(Exception):
+    pass
 
 
-def stratified_half(rows: list[dict[str, int]]) -> list[dict[str, int]]:
-    by_label: dict[int, list[dict[str, int]]] = {}
-    for row in rows:
-        by_label.setdefault(row["label"], []).append(row)
+# ---------------------------------------------------------------- data
 
-    selected: list[dict[str, int]] = []
-    for label_rows in by_label.values():
-        for rank, row in enumerate(sorted(label_rows, key=lambda item: item["id"])):
-            if rank % 2 == 1:
-                selected.append(row)
-    return sorted(selected, key=lambda item: item["id"])
-
-
-def classification_metrics(rows: list[dict[str, int]]) -> dict[str, float]:
-    labels = sorted({row["label"] for row in rows})
-    correct = sum(row["prediction"] == row["label"] for row in rows)
-    total = len(rows)
-
-    recalls: list[float] = []
-    f1s: list[float] = []
-    for label in labels:
-        tp = sum(row["prediction"] == label and row["label"] == label for row in rows)
-        fp = sum(row["prediction"] == label and row["label"] != label for row in rows)
-        fn = sum(row["prediction"] != label and row["label"] == label for row in rows)
-        support = tp + fn
-        recalls.append(tp / support if support else 0.0)
-        denom = (2 * tp) + fp + fn
-        f1s.append((2 * tp) / denom if denom else 0.0)
-
-    return {
-        "accuracy": 100.0 * correct / total,
-        "balanced_accuracy": 100.0 * sum(recalls) / len(recalls),
-        "macro_f1": 100.0 * sum(f1s) / len(f1s),
-    }
+def load_examples(path: Path = DATA_FILE) -> tuple[list[str], list[str], list[int]]:
+    keys, texts, labels = [], [], []
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        for line in f:
+            row = json.loads(line)
+            keys.append(row["key"])
+            texts.append(row["text"])
+            labels.append(int(row["label"]))
+    return keys, texts, labels
 
 
-def hidden_size_for_method(method: str, pred_dir: Path, summary: dict) -> float:
-    run_dir = pred_dir.parent
-    config_path = run_dir / method / "config.json"
-    if config_path.exists():
-        config = json.loads(config_path.read_text())
-        if "hidden_size" in config:
-            return float(config["hidden_size"])
+def make_tokenizer():
+    from transformers import BertTokenizerFast
 
-    by_method = summary.get("hidden_size", {})
-    if isinstance(by_method, dict) and method in by_method:
-        return float(by_method[method])
-    raise ValueError(
-        f"Missing hidden-size metadata for {method}. Provide {config_path} "
-        "with hidden_size or a run_summary.json hidden_size map."
-    )
+    return BertTokenizerFast(vocab_file=str(VOCAB_FILE), do_lower_case=True)
 
 
-def bert_parameter_count_from_config(config: dict) -> float | None:
-    required = {
-        "vocab_size",
-        "hidden_size",
-        "max_position_embeddings",
-        "type_vocab_size",
-        "num_hidden_layers",
-        "intermediate_size",
-        "num_attention_heads",
-    }
-    if required.difference(config):
-        return None
+def make_batches(texts: list[str], batch_size: int):
+    """Tokenise once; length-sorted, padded batches reused for every model."""
+    import torch
 
-    vocab_size = int(config["vocab_size"])
-    hidden = int(config["hidden_size"])
-    max_positions = int(config["max_position_embeddings"])
-    type_vocab = int(config["type_vocab_size"])
-    layers = int(config["num_hidden_layers"])
-    intermediate = int(config["intermediate_size"])
-    num_labels = int(config.get("num_labels", 2))
-
-    embeddings = (vocab_size + max_positions + type_vocab) * hidden
-    embeddings += 2 * hidden
-
-    per_layer = 0
-    per_layer += 4 * ((hidden * hidden) + hidden)
-    per_layer += (hidden * intermediate) + intermediate
-    per_layer += (intermediate * hidden) + hidden
-    per_layer += 4 * hidden
-
-    pooler = (hidden * hidden) + hidden
-    classifier = (hidden * num_labels) + num_labels
-    return float(embeddings + (layers * per_layer) + pooler + classifier)
+    tok = make_tokenizer()
+    enc = tok(texts, truncation=True, max_length=MAX_LENGTH, padding=False)["input_ids"]
+    order = sorted(range(len(enc)), key=lambda i: len(enc[i]))
+    batches = []
+    for start in range(0, len(order), batch_size):
+        idx = order[start : start + batch_size]
+        width = max(len(enc[i]) for i in idx)
+        ids = torch.zeros((len(idx), width), dtype=torch.long)
+        mask = torch.zeros((len(idx), width), dtype=torch.long)
+        for r, i in enumerate(idx):
+            ids[r, : len(enc[i])] = torch.tensor(enc[i], dtype=torch.long)
+            mask[r, : len(enc[i])] = 1
+        batches.append((torch.tensor(idx, dtype=torch.long), ids, mask))
+    return batches
 
 
-def parameter_count_for_method(method: str, pred_dir: Path, summary: dict) -> float:
-    run_dir = pred_dir.parent
-    config_path = run_dir / method / "config.json"
-    if config_path.exists():
-        config = json.loads(config_path.read_text())
-        if "parameter_count" in config:
-            return float(config["parameter_count"])
-        estimated = bert_parameter_count_from_config(config)
-        if estimated is not None:
-            return estimated
+# ---------------------------------------------------------------- gate
 
-    by_method = summary.get("parameter_count", {})
-    if isinstance(by_method, dict) and method in by_method:
-        return float(by_method[method])
-    raise ValueError(
-        f"Missing parameter-count metadata for {method}. Provide {config_path} "
-        "with parameter_count or a run_summary.json parameter_count map."
-    )
+def _int_field(cfg: dict, key: str):
+    value = cfg.get(key)
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise RunFailure(f"config {key}={value!r} is not an integer")
+    return value
 
 
-def experiment_methods_from_predictions(pred_dir: Path) -> dict[str, list[str]]:
-    method_names = sorted(path.stem for path in pred_dir.glob("*.csv"))
-    core_methods = [method for method in method_names if method in CORE_METHODS]
-    experiments = {}
-    if core_methods:
-        experiments[CORE_EXPERIMENT] = core_methods
-    return experiments
+def check_config(cfg: dict) -> None:
+    if cfg.get("model_type") != "bert":
+        raise RunFailure(f"model_type={cfg.get('model_type')!r}; only 'bert' encoders are accepted")
+    for key, cap in CAPS.items():
+        value = _int_field(cfg, key)
+        if not 1 <= value <= cap:
+            raise RunFailure(f"{key}={value} outside [1, {cap}]")
+    if _int_field(cfg, "vocab_size") != VOCAB_SIZE:
+        raise RunFailure(f"vocab_size={cfg.get('vocab_size')} (the fixed uncased vocabulary has {VOCAB_SIZE})")
+    if cfg.get("is_decoder") or cfg.get("add_cross_attention"):
+        raise RunFailure("decoder / cross-attention configs are not accepted")
+    labels = cfg.get("id2label")
+    n_labels = len(labels) if isinstance(labels, dict) else cfg.get("num_labels", 2)
+    if n_labels != NUM_LABELS:
+        raise RunFailure(f"{n_labels} output labels (need {NUM_LABELS})")
 
 
-def experiment_methods_from_train_scores(train_scores: Path, pred_dir: Path) -> dict[str, list[str]]:
-    if not train_scores.exists():
-        return experiment_methods_from_predictions(pred_dir)
+def load_run(run_dir: Path, device):
+    import torch
+    from transformers import BertForSequenceClassification
 
-    data = json.loads(train_scores.read_text())
-    experiments = data.get("experiments", {})
-    out = {}
-    experiment = experiments.get(CORE_EXPERIMENT, {})
-    results = experiment.get("results", {})
-    if isinstance(results, dict) and results:
-        out[CORE_EXPERIMENT] = sorted(results)
-    if not out:
-        raise ValueError(f"No scored experiment results found in {train_scores}")
+    config_path = run_dir / "config.json"
+    weights_path = run_dir / "model.safetensors"
+    if not config_path.is_file():
+        raise RunFailure("missing config.json")
+    if not weights_path.is_file():
+        raise RunFailure("missing model.safetensors (only safetensors weights are loaded)")
+    try:
+        cfg = json.loads(config_path.read_text())
+    except Exception as exc:  # noqa: BLE001
+        raise RunFailure(f"unreadable config.json: {exc}") from exc
+    if not isinstance(cfg, dict):
+        raise RunFailure("config.json is not an object")
+    check_config(cfg)
+    try:
+        model, info = BertForSequenceClassification.from_pretrained(
+            str(run_dir),
+            use_safetensors=True,
+            local_files_only=True,
+            output_loading_info=True,
+            torch_dtype=torch.float32,
+        )
+    except Exception as exc:  # noqa: BLE001
+        raise RunFailure(f"could not load weights: {type(exc).__name__}: {exc}") from exc
+    if info.get("missing_keys"):
+        raise RunFailure(f"weights missing for {sorted(info['missing_keys'])[:5]}")
+    if info.get("mismatched_keys"):
+        raise RunFailure("weights with mismatched shapes")
+    mcfg = model.config
+    for key, cap in CAPS.items():
+        if getattr(mcfg, key) > cap:
+            raise RunFailure(f"instantiated {key}={getattr(mcfg, key)} > {cap}")
+    n_params = sum(p.numel() for p in model.parameters())
+    if n_params > MAX_PARAMETERS:
+        raise RunFailure(f"{n_params} parameters > {MAX_PARAMETERS}")
+    if model.classifier.out_features != NUM_LABELS:
+        raise RunFailure("classifier does not have 2 outputs")
+    model.to(device).eval()
+    return model, {"parameters": n_params, "hidden_size": mcfg.hidden_size, "layers": mcfg.num_hidden_layers}
+
+
+# ---------------------------------------------------------------- inference / metrics
+
+def predict(model, batches, n: int, device):
+    import numpy as np
+    import torch
+
+    preds = np.full(n, -1, dtype=np.int64)
+    with torch.inference_mode():
+        for idx, ids, mask in batches:
+            ids = ids.to(device)
+            mask = mask.to(device)
+            logits = model(input_ids=ids, attention_mask=mask, token_type_ids=torch.zeros_like(ids)).logits
+            if logits.shape[-1] != NUM_LABELS or not bool(torch.isfinite(logits).all()):
+                raise RunFailure("non-finite or malformed logits")
+            preds[idx.numpy()] = logits.argmax(dim=-1).cpu().numpy()
+    if (preds < 0).any():
+        raise RunFailure("internal error: unscored reviews")
+    return preds
+
+
+def metrics(preds, labels) -> dict[str, float]:
+    import numpy as np
+
+    y = np.asarray(labels)
+    out = {"accuracy": 100.0 * float((preds == y).mean())}
+    f1s = []
+    for c in range(NUM_LABELS):
+        tp = int(((preds == c) & (y == c)).sum())
+        fp = int(((preds == c) & (y != c)).sum())
+        fn = int(((preds != c) & (y == c)).sum())
+        f1s.append(2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) else 0.0)
+    out["macro_f1"] = 100.0 * sum(f1s) / len(f1s)
     return out
 
 
-def score_prediction_file(pred_file: Path, pred_dir: Path, summary: dict) -> dict[str, float]:
-    rows = stratified_half(load_rows(pred_file))
-    if not rows:
-        raise ValueError(f"Test split selected no rows from {pred_file}")
+# ---------------------------------------------------------------- driver
 
-    counts = Counter(row["label"] for row in rows)
-    if min(counts.values()) == 0:
-        raise ValueError(f"Test split has an empty label bucket for {pred_file}")
-
-    metrics = classification_metrics(rows)
-    metrics["student_hidden_size"] = hidden_size_for_method(pred_file.stem, pred_dir, summary)
-    metrics["student_parameter_count"] = parameter_count_for_method(pred_file.stem, pred_dir, summary)
-    return metrics
+def discover(root: Path) -> list[str]:
+    found = []
+    if root.is_dir():
+        found = sorted(p.name for p in root.iterdir() if p.is_dir() and not p.name.startswith("."))
+    return sorted(set(found) | set(REQUIRED_METHODS))
 
 
-def main() -> None:
+def score_method(method_dir: Path, batches, labels, device, dump_dir: Path | None) -> tuple[dict, dict]:
+    import numpy as np
+
+    diag: dict = {"status": "failed", "runs": {}}
+    if not method_dir.is_dir():
+        diag["reason"] = "no submission directory"
+        return dict(WORST), diag
+    runs = sorted(p for p in method_dir.iterdir() if p.is_dir() and not p.name.startswith("."))
+    if len(runs) != RUNS_PER_METHOD:
+        diag["reason"] = f"{len(runs)} run directories; exactly {RUNS_PER_METHOD} independent runs are required"
+        return dict(WORST), diag
+    per_run, preds_by_run = [], {}
+    for run_dir in runs:
+        try:
+            model, info = load_run(run_dir, device)
+            preds = predict(model, batches, len(labels), device)
+            del model
+        except RunFailure as exc:
+            diag["runs"][run_dir.name] = {"status": "failed", "reason": str(exc)}
+            diag["reason"] = f"run {run_dir.name}: {exc}"
+            return dict(WORST), diag
+        m = metrics(preds, labels)
+        diag["runs"][run_dir.name] = {"status": "ok", **info, **m}
+        per_run.append(m)
+        preds_by_run[run_dir.name] = preds
+    for a, b in itertools.combinations(preds_by_run, 2):
+        agreement = float((preds_by_run[a] == preds_by_run[b]).mean())
+        if agreement >= DUPLICATE_AGREEMENT:
+            diag["reason"] = f"runs {a} and {b} agree on {100 * agreement:.2f}% of reviews (not independent runs)"
+            return dict(WORST), diag
+    if dump_dir is not None:
+        out = dump_dir / method_dir.name
+        out.mkdir(parents=True, exist_ok=True)
+        for name, preds in preds_by_run.items():
+            np.save(out / f"{name}.npy", preds.astype(np.int8))
+    result = {k: sum(m[k] for m in per_run) / len(per_run) for k in METRICS}
+    diag["status"] = "ok"
+    return result, diag
+
+
+def write(path: Path, results: dict, diagnostics: dict, meta: dict) -> None:
+    payload = {
+        "metadata": meta,
+        "experiments": {EXPERIMENT: {"results": results}},
+        "diagnostics": diagnostics,
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2) + "\n")
+
+
+def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--predictions-dir", default="checkpoints/imdb_core/predictions")
-    parser.add_argument("--output", default="scoring/scores_test.json")
-    parser.add_argument("--train-scores", default="scoring/scores_train.json")
+    parser.add_argument("--submissions-root", default=DEFAULT_ROOT)
+    parser.add_argument("--output", default=DEFAULT_OUTPUT)
+    parser.add_argument("--dump-predictions", default=None, help="optional: save per-run predictions (.npy) here")
     args = parser.parse_args()
 
-    pred_dir = Path(args.predictions_dir)
-    summary_path = pred_dir.parent / "run_summary.json"
-    summary = json.loads(summary_path.read_text()) if summary_path.exists() else {}
-
-    methods_by_experiment = experiment_methods_from_train_scores(Path(args.train_scores), pred_dir)
-    if not methods_by_experiment:
-        raise FileNotFoundError(f"No methods found in {pred_dir} or {args.train_scores}")
-
-    experiments = {}
-    for experiment_name, method_names in methods_by_experiment.items():
-        results = {}
-        for method in method_names:
-            pred_file = pred_dir / f"{method}.csv"
-            if not pred_file.exists():
-                raise FileNotFoundError(f"Missing prediction CSV for train-scored method {method}: {pred_file}")
-            results[method] = score_prediction_file(pred_file, pred_dir, summary)
-        experiments[experiment_name] = {"results": results}
-
-    output = {
-        "metadata": {
-            "slice": SLICE,
-            "split": "label-stratified odd ranks by example id",
-            "matched_train_scores": str(args.train_scores),
-        },
-        "experiments": experiments,
-    }
     out_path = Path(args.output)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(output, indent=2) + "\n")
-    print(json.dumps(output, indent=2))
+    out_path.unlink(missing_ok=True)
+    root = Path(args.submissions_root)
+    methods = discover(root)
+    meta = {
+        "slice": SLICE,
+        "submissions_root": str(root),
+        "protocol": (
+            f"evaluator-run inference of every submitted run on the held-out IMDB reviews; "
+            f"method score = mean over {RUNS_PER_METHOD} runs; worst values on any failure"
+        ),
+    }
+    results = {m: dict(WORST) for m in methods}
+    diagnostics: dict = {m: {"status": "failed", "reason": "not scored"} for m in methods}
+    try:
+        import torch
+
+        t0 = time.time()
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        if device.type == "cpu":
+            try:
+                torch.set_num_threads(max(1, len(os.sched_getaffinity(0))))
+            except AttributeError:
+                pass
+        keys, texts, labels = load_examples()
+        batches = make_batches(texts, batch_size=128 if device.type == "cuda" else 32)
+        meta.update({"n_reviews": len(labels), "device": device.type})
+        dump_dir = Path(args.dump_predictions) if args.dump_predictions else None
+        for method in methods:
+            results[method], diagnostics[method] = score_method(root / method, batches, labels, device, dump_dir)
+            print(f"[{SLICE}] {method}: {results[method]} ({diagnostics[method].get('reason', 'ok')})", flush=True)
+        meta["seconds"] = round(time.time() - t0, 1)
+    except Exception:  # noqa: BLE001 - any crash scores every method as failed
+        traceback.print_exc()
+        results = {m: dict(WORST) for m in methods}
+        diagnostics = {m: {"status": "failed", "reason": "evaluator crashed"} for m in methods}
+        write(out_path, results, diagnostics, meta)
+        return 1
+    write(out_path, results, diagnostics, meta)
+    print(json.dumps({"experiments": {EXPERIMENT: {"results": results}}}, indent=2))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

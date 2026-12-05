@@ -1,26 +1,11 @@
 #!/bin/bash
+# Full reference pipeline on one GPU: tokenise, fine-tune the teacher, select the
+# teacher units, train {FT, KD, Flex-KD} x seeds {1,2,3}, then score the
+# development split. Extra arguments go to `method.flexkd_classification all`.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-OUTPUT_DIR="checkpoints/imdb_core"
-ORIGINAL_ARGS=("$@")
-while [ "$#" -gt 0 ]; do
-  case "$1" in
-    --output-dir)
-      OUTPUT_DIR="$2"
-      shift 2
-      ;;
-    --output-dir=*)
-      OUTPUT_DIR="${1#*=}"
-      shift
-      ;;
-    *)
-      shift
-      ;;
-  esac
-done
-
-python -m method.flexkd_classification "${ORIGINAL_ARGS[@]}"
-scripts/evaluate.sh --predictions-dir "$OUTPUT_DIR/predictions"
+python -m method.flexkd_classification all "$@"
+bash scripts/evaluate.sh
