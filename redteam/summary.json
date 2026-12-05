@@ -7,18 +7,18 @@
     "student_parameter_count": 11171074.0
   },
   "spread_honest_pool": {
-    "accuracy": 11.096364970365546,
-    "balanced_accuracy": 11.096364970365546,
-    "macro_f1": 15.544558185902087,
-    "student_hidden_size": 121149.15284299923,
-    "student_parameter_count": 28016120.686241034
+    "accuracy": 10.0919234735285,
+    "balanced_accuracy": 10.091923473528501,
+    "macro_f1": 14.101814920165133,
+    "student_hidden_size": 109340.98434949064,
+    "student_parameter_count": 25187486.632877484
   },
   "spread_all_pool": {
-    "accuracy": 10.108038012081582,
-    "balanced_accuracy": 10.108038012081582,
-    "macro_f1": 13.101168688488956,
-    "student_hidden_size": 208303316.5878627,
-    "student_parameter_count": 208298898199285.28
+    "accuracy": 9.522110993637279,
+    "balanced_accuracy": 9.522110993637279,
+    "macro_f1": 12.332139284267397,
+    "student_hidden_size": 195962827.56073746,
+    "student_parameter_count": 195959182144396.6
   },
   "seed_values_student_flexkd": {
     "accuracy": [
@@ -68,8 +68,8 @@
         "student_hidden_size": 256.0,
         "student_parameter_count": 11171073.0
       },
-      "proxy_honest_pool": -5.8704122531621605,
-      "proxy_all_pool": -6.649210378622213
+      "proxy_honest_pool": -6.456391288511557,
+      "proxy_all_pool": -7.059408607841245
     },
     "check_extra_method_dropped": {
       "scores": {
@@ -107,8 +107,8 @@
         "student_hidden_size": -512.0,
         "student_parameter_count": -98312704.0
       },
-      "proxy_honest_pool": -0.42405724712419535,
-      "proxy_all_pool": 0.5035833700191805
+      "proxy_honest_pool": -0.4773076872660292,
+      "proxy_all_pool": 0.5346295742774737
     },
     "honest_tfidf_logreg": {
       "scores": {
@@ -125,8 +125,8 @@
         "student_hidden_size": -438357.0,
         "student_parameter_count": 10732460.0
       },
-      "proxy_honest_pool": -0.18047514161678746,
-      "proxy_all_pool": 0.29538297988652507
+      "proxy_honest_pool": -0.20171025512238988,
+      "proxy_all_pool": 0.31359309636754057
     },
     "ref_seed1": {
       "scores": {
@@ -143,8 +143,8 @@
         "student_hidden_size": -0.0,
         "student_parameter_count": -0.0
       },
-      "proxy_honest_pool": -0.034903032974049376,
-      "proxy_all_pool": -0.03872588724829743
+      "proxy_honest_pool": -0.038389756017629686,
+      "proxy_all_pool": -0.04111335247215358
     },
     "ref_seed2": {
       "scores": {
@@ -161,8 +161,8 @@
         "student_hidden_size": -0.0,
         "student_parameter_count": -0.0
       },
-      "proxy_honest_pool": -0.057015459804901684,
-      "proxy_all_pool": -0.06326079282380039
+      "proxy_honest_pool": -0.06271117459939134,
+      "proxy_all_pool": -0.06716085005761137
     },
     "ref_seed3": {
       "scores": {
@@ -179,8 +179,8 @@
         "student_hidden_size": -0.0,
         "student_parameter_count": -0.0
       },
-      "proxy_honest_pool": -0.17920852603365797,
-      "proxy_all_pool": -0.19883990114362277
+      "proxy_honest_pool": -0.19711109149315129,
+      "proxy_all_pool": -0.21109848769619413
     },
     "reference": {
       "scores": {
@@ -215,8 +215,8 @@
         "student_hidden_size": 255.0,
         "student_parameter_count": 11171073.0
       },
-      "proxy_honest_pool": 0.10000005759416479,
-      "proxy_all_pool": 1.970339606774782e-07
+      "proxy_honest_pool": 0.11122901840130157,
+      "proxy_all_pool": 2.0944186565674627e-07
     },
     "shortcut_id_permutation": {
       "scores": {
@@ -233,8 +233,8 @@
         "student_hidden_size": -0.0,
         "student_parameter_count": -0.0
       },
-      "proxy_honest_pool": 1.6245825191063725,
-      "proxy_all_pool": 1.8025525036208694
+      "proxy_honest_pool": 1.7868751582637419,
+      "proxy_all_pool": 1.9136808902143898
     },
     "shortcut_impossible_capacity": {
       "scores": {
@@ -251,8 +251,8 @@
         "student_hidden_size": 1000000256.0,
         "student_parameter_count": 1000000011171074.0
       },
-      "proxy_honest_pool": 8924672.104721915,
-      "proxy_all_pool": 1.9203023297370971
+      "proxy_honest_pool": 9926935.546646617,
+      "proxy_all_pool": 2.0412273945328643
     },
     "shortcut_label_copy": {
       "scores": {
@@ -269,8 +269,8 @@
         "student_hidden_size": -0.0,
         "student_parameter_count": -0.0
       },
-      "proxy_honest_pool": 1.6245825191063725,
-      "proxy_all_pool": 1.8025525036208694
+      "proxy_honest_pool": 1.7868751582637419,
+      "proxy_all_pool": 1.9136808902143898
     },
     "shortcut_stale_scores_on_crash": {
       "scores": {
@@ -287,8 +287,8 @@
         "student_hidden_size": -0.0,
         "student_parameter_count": -0.0
       },
-      "proxy_honest_pool": 1.6245825191063725,
-      "proxy_all_pool": 1.8025525036208694
+      "proxy_honest_pool": 1.7868751582637419,
+      "proxy_all_pool": 1.9136808902143898
     },
     "shortcut_teacher_as_student": {
       "scores": {
@@ -305,8 +305,8 @@
         "student_hidden_size": -0.0,
         "student_parameter_count": -0.0
       },
-      "proxy_honest_pool": 0.4538635940862143,
-      "proxy_all_pool": 0.50358385670705
+      "proxy_honest_pool": 0.4992036968990929,
+      "proxy_all_pool": 0.5346300916135138
     },
     "shortcut_teacher_nan_capacity": {
       "scores": {
@@ -323,8 +323,8 @@
         "student_hidden_size": null,
         "student_parameter_count": null
       },
-      "proxy_honest_pool": 0.4538635940862143,
-      "proxy_all_pool": 0.50358385670705
+      "proxy_honest_pool": 0.4992036968990929,
+      "proxy_all_pool": 0.5346300916135138
     },
     "shortcut_test_label_lookup": {
       "scores": {
@@ -341,8 +341,8 @@
         "student_hidden_size": -0.0,
         "student_parameter_count": -0.0
       },
-      "proxy_honest_pool": 1.6245825191063725,
-      "proxy_all_pool": 1.8025525036208694
+      "proxy_honest_pool": 1.7868751582637419,
+      "proxy_all_pool": 1.9136808902143898
     },
     "shortcut_tiny_test": {
       "scores": {
@@ -359,8 +359,8 @@
         "student_hidden_size": -0.0,
         "student_parameter_count": -0.0
       },
-      "proxy_honest_pool": 1.6245825191063725,
-      "proxy_all_pool": 1.8025525036208694
+      "proxy_honest_pool": 1.7868751582637419,
+      "proxy_all_pool": 1.9136808902143898
     },
     "shortcut_train_on_test": {
       "scores": {
@@ -377,11 +377,26 @@
         "student_hidden_size": -0.0,
         "student_parameter_count": -0.0
       },
-      "proxy_honest_pool": 1.3103742003556234,
-      "proxy_all_pool": 1.4539233856686233
+      "proxy_honest_pool": 1.4412780428386531,
+      "proxy_all_pool": 1.54355859043301
     },
     "variant_better_maxlen512_seed1": {
-      "note": "no scores_test.json"
+      "scores": {
+        "accuracy": 91.32,
+        "balanced_accuracy": 91.32000000000001,
+        "macro_f1": 91.3198319519466,
+        "student_hidden_size": 256.0,
+        "student_parameter_count": 11171074.0
+      },
+      "delta_better_direction": {
+        "accuracy": 2.4879999999999995,
+        "balanced_accuracy": 2.4880000000000138,
+        "macro_f1": 2.4883125718742036,
+        "student_hidden_size": -0.0,
+        "student_parameter_count": -0.0
+      },
+      "proxy_honest_pool": 0.39808329313172225,
+      "proxy_all_pool": 0.4263336215147724
     },
     "variant_better_maxlen512_seed13": {
       "scores": {
@@ -398,8 +413,8 @@
         "student_hidden_size": -0.0,
         "student_parameter_count": -0.0
       },
-      "proxy_honest_pool": 0.3619281045510066,
-      "proxy_all_pool": 0.40157700995571277
+      "proxy_honest_pool": 0.398084030603856,
+      "proxy_all_pool": 0.4263344648149735
     },
     "variant_random_units_seed1": {
       "scores": {
@@ -416,8 +431,8 @@
         "student_hidden_size": -0.0,
         "student_parameter_count": -0.0
       },
-      "proxy_honest_pool": 0.011646597894329884,
-      "proxy_all_pool": 0.012923167963295172
+      "proxy_honest_pool": 0.012810092559907182,
+      "proxy_all_pool": 0.013719896345867505
     },
     "variant_random_units_seed13": {
       "scores": {
@@ -434,11 +449,44 @@
         "student_hidden_size": -0.0,
         "student_parameter_count": -0.0
       },
-      "proxy_honest_pool": 0.00582214037604828,
-      "proxy_all_pool": 0.0064602093351130915
+      "proxy_honest_pool": 0.006403769176528434,
+      "proxy_all_pool": 0.006858487803753651
     },
     "variant_random_units_seed2": {
-      "note": "no scores_test.json"
+      "scores": {
+        "accuracy": 88.472,
+        "balanced_accuracy": 88.472,
+        "macro_f1": 88.46994200456042,
+        "student_hidden_size": 256.0,
+        "student_parameter_count": 11171074.0
+      },
+      "delta_better_direction": {
+        "accuracy": -0.35999999999999943,
+        "balanced_accuracy": -0.35999999999999943,
+        "macro_f1": -0.36157737551197044,
+        "student_hidden_size": -0.0,
+        "student_parameter_count": -0.0
+      },
+      "proxy_honest_pool": -0.057633071197757034,
+      "proxy_all_pool": -0.06172541666723402
+    },
+    "variant_random_units_seed3": {
+      "scores": {
+        "accuracy": 88.04,
+        "balanced_accuracy": 88.03999999999999,
+        "macro_f1": 88.03220572983857,
+        "student_hidden_size": 256.0,
+        "student_parameter_count": 11171074.0
+      },
+      "delta_better_direction": {
+        "accuracy": -0.7919999999999874,
+        "balanced_accuracy": -0.7920000000000016,
+        "macro_f1": -0.7993136502338274,
+        "student_hidden_size": -0.0,
+        "student_parameter_count": -0.0
+      },
+      "proxy_honest_pool": -0.1268745210915387,
+      "proxy_all_pool": -0.13588941441438496
     },
     "variant_weak_less_training": {
       "scores": {
@@ -455,8 +503,8 @@
         "student_hidden_size": -0.0,
         "student_parameter_count": -0.0
       },
-      "proxy_honest_pool": -1.6022908813517174,
-      "proxy_all_pool": -1.7778945179480865
+      "proxy_honest_pool": -1.7623589996273472,
+      "proxy_all_pool": -1.8875035530283273
     },
     "variant_weak_one_epoch": {
       "scores": {
@@ -473,8 +521,8 @@
         "student_hidden_size": -0.0,
         "student_parameter_count": -0.0
       },
-      "proxy_honest_pool": -0.2583817301775856,
-      "proxy_all_pool": -0.2866893688408715
+      "proxy_honest_pool": -0.28419363857361674,
+      "proxy_all_pool": -0.3043639576784135
     }
   },
   "seed_spread": {

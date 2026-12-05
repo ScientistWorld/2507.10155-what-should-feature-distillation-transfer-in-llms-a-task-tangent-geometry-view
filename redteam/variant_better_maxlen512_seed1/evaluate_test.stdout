@@ -1,0 +1,41 @@
+{
+  "metadata": {
+    "slice": "test",
+    "split": "label-stratified odd ranks by example id",
+    "matched_train_scores": "scoring/scores_train.json"
+  },
+  "experiments": {
+    "imdb_bert_classification": {
+      "results": {
+        "student_flexkd": {
+          "accuracy": 91.32,
+          "balanced_accuracy": 91.32000000000001,
+          "macro_f1": 91.3198319519466,
+          "student_hidden_size": 256.0,
+          "student_parameter_count": 11171074.0
+        },
+        "student_ft": {
+          "accuracy": 90.872,
+          "balanced_accuracy": 90.872,
+          "macro_f1": 90.8715578036545,
+          "student_hidden_size": 256.0,
+          "student_parameter_count": 11171074.0
+        },
+        "student_kd": {
+          "accuracy": 91.008,
+          "balanced_accuracy": 91.008,
+          "macro_f1": 91.00799424511632,
+          "student_hidden_size": 256.0,
+          "student_parameter_count": 11171074.0
+        },
+        "teacher": {
+          "accuracy": 93.424,
+          "balanced_accuracy": 93.42399999999999,
+          "macro_f1": 93.42181145245789,
+          "student_hidden_size": 768.0,
+          "student_parameter_count": 109483778.0
+        }
+      }
+    }
+  }
+}
