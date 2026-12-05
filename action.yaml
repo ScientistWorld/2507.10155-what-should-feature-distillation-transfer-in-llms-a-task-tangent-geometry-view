@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 2
+action: pending
+gpus: 0
 test: false
 milestone: core_claim
-notes: "Job 2: reuse reference checkpoints; train 4 new candidate variants (lr1e-4, multi-layer Flex-KD, masked-view aug, aug+KD); rescore everything with eager-attention evaluator (fixes CPU/GPU discrepancy); shortcut checks on GPU sandbox; CPU-vs-GPU agreement check."
+notes: ""

@@ -1,32 +1,84 @@
 # Overview
 
-The paper argues that feature distillation should transfer teacher directions that affect model outputs, rather than raw hidden states. Flex-KD implements this by selecting functionally important teacher hidden coordinates using gradients and aligning that selected subspace to a smaller student with a correlation loss.
+The paper argues that feature distillation should transfer the teacher directions that affect its output, not raw hidden states. Flex-KD selects the teacher's last-layer coordinates with the largest average output-gradient magnitude, one per student unit, and aligns the student's hidden units to them with a per-unit correlation loss. It needs no projector.
 
-This workspace reproduces the core classification setting on IMDB with a BERT-base teacher and a smaller BERT student, including baseline predictions and reusable accuracy scoring.
+This gym reproduces the paper's IMDB classification setting: a BERT-base teacher and a TinyBERT-4L-312D student, with the paper's epochs, batch size, optimiser and loss weights, over 3 seeds. The evaluator loads each submitted student, checks its size from the weights, and runs it on IMDB test reviews that only the evaluator holds.
 
 ---
 
 # Problem
 
-Train a compact language-model classifier for IMDB sentiment classification using the provided training reviews, then predict labels for held-out IMDB reviews.
+Train a compact sentiment classifier for IMDB movie reviews (positive vs negative) with the help of a much larger classifier fine-tuned on the same task, then submit the compact model.
 
-Success is measured by held-out prediction quality while preserving the compression setting: the submitted model must remain substantially narrower and smaller than the large reference model.
+- **Teacher.** `bert-base-uncased` (110M parameters, hidden width 768) fine-tuned on the training reviews. The reference pipeline trains it once (3 epochs, fixed seed) and every student uses that same teacher.
+- **Student.** A compact BERT encoder initialised from `huawei-noah/TinyBERT_General_4L_312D` (4 layers, width 312, 14.35M parameters with a 2-way classifier head). The student is all that is submitted, and it has to stay within that size (see `briefing/evaluation.md`).
+- **Data.** Only the 25,000 labelled IMDB training reviews (`data/downloads/aclImdb/train`, loaded by `data/imdb_local.py`). They are split into 22,487 training reviews and a fixed development set of 2,513 reviews whose movies do not appear in the training part (`data/imdb_dev_keys.txt`). The 25,000 official IMDB test reviews are not in the workspace. The hidden test holds them and runs the submitted students on them.
+
+Success is held-out accuracy of the compact student, averaged over three independently seeded training runs, within a fixed capacity budget. On the test set the reference teacher reaches 93.7% and a student fine-tuned on the labels alone about 88.9%, so a better way of training the student shows up as accuracy in between.
 
 ---
 
 # Method
 
-Flex-KD estimates which final-layer teacher hidden coordinates most influence the teacher output. It computes gradients of the summed teacher log-probabilities with respect to the final hidden states, averages absolute gradient magnitudes over valid tokens and training examples, and selects the top coordinates matching the student hidden width.
+Flex-KD (paper 2507.10155) transfers only the teacher's functionally relevant hidden directions, sized to the student's width.
 
-During student training, the selected teacher subspace is aligned to the student final hidden state with a batch correlation loss. The classification reproduction combines this Flex-KD feature loss with supervised cross-entropy using the paper's classification weights.
+1. **Unit selection** (Appendix D, Eqs. 6-7). For each training review, take the gradient of the summed teacher log-probabilities with respect to the teacher's last-layer hidden-state matrix. Take its absolute value and average it over the valid tokens. Averaging that over all training reviews gives the contribution vector Ĝ (width 768). The top-312 coordinates of Ĝ (312 = the student's width) form the teacher subspace E. This is computed once, from the frozen fine-tuned teacher.
+2. **Correlation alignment** (Eqs. 8-9). Student hidden unit m is paired with teacher unit i_m ∈ E. Over the batch's valid last-layer token states (each unit mean-centred), C_mm is their correlation, and L_Flex-KD = Σ_{m=1..312} (1 − C_mm)². The loss is summed over units, as in Eq. 8.
+3. **Objective** (Eq. 10). α·L_Flex-KD + β·L_logit + λ·L_CE with α = 0.5, β = 0, λ = 0.5 (the paper's IMDB setting).
+
+**Training settings** (`method/flexkd_classification.py`, Appendix C.1):
+- teacher `bert-base-uncased` and student `TinyBERT_General_4L_312D`;
+- 3 epochs, batch 8, Adam with lr 5e-5 and linear decay, gradient clipping at 1.0;
+- inputs truncated to 512 tokens; the epoch with the best development accuracy is kept;
+- 3 student seeds.
+
+**Baselines:**
+- `student_ft`: cross-entropy only;
+- `student_kd`: 0.5·CE + 0.5·logit KD at T = 2.
+
+`scripts/reproduce.sh` reruns everything.
 
 ---
 
 # Evaluation
 
-Methods write prediction CSV files under `checkpoints/imdb_core/predictions/` with columns `id,prediction,label`. `scripts/evaluate.sh` calls `eval.classification` and writes `scoring/scores.json`.
+## What to submit
 
-The primary metric is accuracy in percent. The evaluator also reports balanced accuracy and macro F1 to catch label-skew shortcuts. Constraint metrics are submitted-model hidden size and parameter count, which guard against improving accuracy by removing the intended compression setting.
+```
+checkpoints/imdb_core/submissions/<method>/<run>/config.json
+checkpoints/imdb_core/submissions/<method>/<run>/model.safetensors
+```
+
+- Each `<run>` is a Hugging Face `BertForSequenceClassification` saved with `model.save_pretrained(run_dir, safe_serialization=True)`. Only `config.json` and `model.safetensors` are read: no prediction files, no metadata, no reported numbers, and no pickle weights (`pytorch_model.bin`).
+- Every `<method>` needs **exactly 3 run directories**: independent training runs with different seeds (the reference uses `seed1`, `seed2`, `seed3`). Directories whose names start with `.` are ignored, so they can hold unfinished runs.
+- **`student_proposed` is the ranked entry** and is always reported. Every other method directory is scored as well and shows up next to it, e.g. the reference's `student_ft` and `student_kd`.
+
+## How it is scored
+
+The evaluator runs every submitted model itself.
+
+1. **Capacity gate**, checked on the config and on the model the evaluator instantiates:
+   - BERT encoder;
+   - hidden width ≤ 312, ≤ 4 layers, feed-forward width ≤ 1200, ≤ 512 positions;
+   - ≤ 14,350,874 parameters, counted from the loaded tensors (the TinyBERT-4L-312D student with its 2-way head);
+   - the standard 30,522-token uncased vocabulary;
+   - 2 output labels, and every weight present in `model.safetensors`.
+2. **Inference with fixed preprocessing.** Raw review text (including the `<br />` tags) goes through the uncased BERT WordPiece tokenizer (the vocabulary of `data/downloads/models/bert-base-uncased`) as `[CLS] review [SEP]`, truncated to 512 tokens, with token-type ids 0. The model makes one forward pass in eval mode, and the prediction is the argmax of the two logits (label 1 = positive). Train with the same preprocessing.
+3. **Metrics.** Accuracy and macro-F1 (both in %) are computed per run and averaged over the 3 runs.
+
+A method gets **0 on every metric** if:
+- any run fails the gate, cannot be loaded, or gives a non-finite logit;
+- it does not have exactly 3 runs;
+- two of its runs give the same prediction on ≥ 99.9% of the reviews (copies of one model instead of independent seeds).
+
+The output file is deleted before scoring starts. If the evaluator crashes, every method gets 0.
+
+## Where it is scored
+
+- `bash scripts/evaluate_train.sh` → `scoring/scores_train.json` scores the visible **development split**: 2,513 IMDB training reviews from movies held out of the training part. `bash scripts/evaluate.sh` does the same and writes `scoring/scores.json`.
+- `bash scripts/evaluate_test.sh` (hidden test, no arguments) → `scoring/scores_test.json` runs the same evaluator on the **25,000 official IMDB test reviews**, which only the evaluator holds.
+
+Per-run numbers and failure reasons are written under `diagnostics` in each output file. The evaluator runs inference on every run itself, so give it a GPU. Scoring three methods (9 runs) on the 25,000 test reviews takes about 1.5 minutes on one GPU and roughly 75 minutes on 16 CPU threads. CPU and GPU give the same predictions.
 
 ---
 
