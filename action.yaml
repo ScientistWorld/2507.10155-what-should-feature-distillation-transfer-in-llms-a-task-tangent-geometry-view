@@ -1,6 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
+gpus: 0
+test: false
 milestone: core_claim
-notes: "Red-team done (REDTEAM.md): scores follow generic accuracy (512-token +2.5, less training lower) but not the paper's idea (random units >= Flex-KD, Flex-KD ~ FT/KD over 4 seeds, sd 0.54); hidden test trusts method-written labels/ids/size/capacity, 8+ shortcuts reach 100 or beat reference."
+notes: ""
