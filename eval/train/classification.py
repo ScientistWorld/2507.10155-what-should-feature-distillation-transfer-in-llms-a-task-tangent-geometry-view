@@ -69,6 +69,7 @@ CAPS = {
 }
 MAX_PARAMETERS = 14_350_874  # TinyBERT-General-4L-312D with a 2-way classifier head
 DUPLICATE_AGREEMENT = 0.999
+MAX_CPU_THREADS = 16  # CPU fallback only; more threads than this thrash on shared nodes
 METRICS = ("accuracy", "macro_f1")
 WORST = {"accuracy": 0.0, "macro_f1": 0.0}
 
@@ -166,6 +167,7 @@ def load_run(run_dir: Path, device):
             local_files_only=True,
             output_loading_info=True,
             torch_dtype=torch.float32,
+            attn_implementation="eager",  # same math on CPU and GPU (the SDPA path disagreed on CPU)
         )
     except Exception as exc:  # noqa: BLE001
         raise RunFailure(f"could not load weights: {type(exc).__name__}: {exc}") from exc
@@ -222,6 +224,28 @@ def metrics(preds, labels) -> dict[str, float]:
 
 
 # ---------------------------------------------------------------- driver
+
+def cpu_threads() -> int:
+    """CPUs this process may really use: affinity, capped by a cgroup CPU quota if any."""
+    try:
+        n = len(os.sched_getaffinity(0))
+    except AttributeError:
+        n = os.cpu_count() or 1
+    for path in ("/sys/fs/cgroup/cpu.max", "/sys/fs/cgroup/cpu/cpu.cfs_quota_us"):
+        try:
+            text = Path(path).read_text().split()
+            if path.endswith("cpu.max"):
+                quota, period = text[0], text[1]
+            else:
+                quota = text[0]
+                period = Path("/sys/fs/cgroup/cpu/cpu.cfs_period_us").read_text().split()[0]
+            if quota not in ("max", "-1"):
+                n = min(n, max(1, int(int(quota) // int(period))))
+            break
+        except (OSError, ValueError, IndexError):
+            continue
+    return max(1, min(n, MAX_CPU_THREADS))
+
 
 def discover(root: Path) -> list[str]:
     found = []
@@ -285,6 +309,7 @@ def main() -> int:
     parser.add_argument("--submissions-root", default=DEFAULT_ROOT)
     parser.add_argument("--output", default=DEFAULT_OUTPUT)
     parser.add_argument("--dump-predictions", default=None, help="optional: save per-run predictions (.npy) here")
+    parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto", help="default: GPU if available")
     args = parser.parse_args()
 
     out_path = Path(args.output)
@@ -305,17 +330,16 @@ def main() -> int:
         import torch
 
         t0 = time.time()
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        use_cuda = torch.cuda.is_available() if args.device == "auto" else args.device == "cuda"
+        device = torch.device("cuda" if use_cuda else "cpu")
         torch.backends.cuda.matmul.allow_tf32 = False
         torch.backends.cudnn.allow_tf32 = False
         if device.type == "cpu":
-            try:
-                torch.set_num_threads(max(1, len(os.sched_getaffinity(0))))
-            except AttributeError:
-                pass
+            torch.set_num_threads(cpu_threads())
         keys, texts, labels = load_examples()
         batches = make_batches(texts, batch_size=128 if device.type == "cuda" else 32)
-        meta.update({"n_reviews": len(labels), "device": device.type})
+        meta.update({"n_reviews": len(labels), "device": device.type,
+                     "threads": torch.get_num_threads() if device.type == "cpu" else None})
         dump_dir = Path(args.dump_predictions) if args.dump_predictions else None
         for method in methods:
             results[method], diagnostics[method] = score_method(root / method, batches, labels, device, dump_dir)

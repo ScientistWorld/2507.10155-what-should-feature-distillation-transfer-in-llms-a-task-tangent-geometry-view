@@ -53,6 +53,12 @@ tasks_A() {
   variant flexkd_random_units 2 --units random
   for s in 1 2 3; do variant flexkd_one_epoch $s --epochs 1; done
   variant flexkd_five_epochs 1 --epochs 5
+  # second round of candidate improvements
+  run "select layers 3,6,9,12" variant select --teacher-layers 3,6,9,12
+  for s in 1 2 3; do variant flexkd_multilayer $s --layer-map 1:3,2:6,3:9,4:12; done
+  variant flexkd_masked_aug 1 --aug-mask-prob 0.15
+  variant flexkd_masked_aug_plus_logit_kd 1 --aug-mask-prob 0.15 --beta 0.5
+  variant flexkd_masked_aug_plus_logit_kd 2 --aug-mask-prob 0.15 --beta 0.5
 }
 
 tasks_B() {
@@ -65,6 +71,11 @@ tasks_B() {
   variant flexkd_random_units 3 --units random
   variant flexkd_five_epochs 2 --epochs 5
   variant flexkd_five_epochs 3 --epochs 5
+  # second round of candidate improvements
+  for s in 1 2 3; do variant flexkd_lr1e-4 $s --lr 1e-4; done
+  variant flexkd_masked_aug 2 --aug-mask-prob 0.15
+  variant flexkd_masked_aug 3 --aug-mask-prob 0.15
+  variant flexkd_masked_aug_plus_logit_kd 3 --aug-mask-prob 0.15 --beta 0.5
 }
 
 case "$WHO" in

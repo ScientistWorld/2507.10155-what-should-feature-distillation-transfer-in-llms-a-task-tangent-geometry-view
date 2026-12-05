@@ -22,7 +22,11 @@ cp "$ROOT"/data/*.py "$ROOT/data/imdb_dev_keys.txt" "$SB/data/"
 ln -s "$CKPT" "$SB/checkpoints/imdb_core"
 if [ -n "$HOOK" ]; then bash "$HOOK" "$SB" > "$RES/pre_hook.log" 2>&1; fi
 t0=$(date +%s)
-env -i PATH="$PATH" HOME="$SB" bash -c "cd '$SB' && bash scripts/evaluate_test.sh" > "$RES/evaluate_test.log" 2>&1
+# Clean environment, but keep what the container needs to reach the GPU.
+env -i PATH="$PATH" HOME="$SB" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" \
+  ${CUDA_VISIBLE_DEVICES+CUDA_VISIBLE_DEVICES="$CUDA_VISIBLE_DEVICES"} \
+  ${NVIDIA_VISIBLE_DEVICES+NVIDIA_VISIBLE_DEVICES="$NVIDIA_VISIBLE_DEVICES"} \
+  bash -c "cd '$SB' && bash scripts/evaluate_test.sh" > "$RES/evaluate_test.log" 2>&1
 RC=$?
 [ -f "$SB/scoring/scores_test.json" ] && cp "$SB/scoring/scores_test.json" "$RES/scores_test.json"
 printf '{"evaluate_test_rc": %s, "seconds": %s, "scores_test_json_present": %s}\n' "$RC" "$(( $(date +%s) - t0 ))" \

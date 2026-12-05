@@ -183,17 +183,30 @@ def flexkd_loss(student_hidden, teacher_hidden, indices, attention_mask):
 
 # ---------------------------------------------------------------- training
 
+def mask_tokens(ids, mask, prob: float, gen: torch.Generator):
+    """Augmented view: replace a random `prob` share of real tokens (not [CLS]/[SEP]/pad) by [MASK]."""
+    special = (ids == 101) | (ids == 102) | (mask == 0)
+    hit = (torch.rand(ids.shape, generator=gen) < prob) & ~special.cpu()
+    return torch.where(hit.to(ids.device), torch.full_like(ids, 103), ids)
+
+
 def train_model(model, train, dev, out_dir: Path, device, seed: int, epochs: int, teacher=None,
-                indices=None, alpha=0.0, beta=0.0, lam=1.0) -> dict:
-    """Adam + linear decay; keeps the epoch with the best dev accuracy in out_dir."""
+                layer_map=None, alpha=0.0, beta=0.0, lam=1.0, lr: float = LR, aug_mask_prob: float = 0.0) -> dict:
+    """Adam + linear decay; keeps the epoch with the best dev accuracy in out_dir.
+
+    layer_map: [(student_layer, teacher_layer, indices)] for the Flex-KD term
+    (reference: [(4, 12, E)], i.e. last layer to last layer). aug_mask_prob > 0
+    adds a second, token-masked view of every batch with the same loss terms
+    (variant only).
+    """
     model.to(device)
     if teacher is not None:
         teacher.to(device).eval()
-    if indices is not None:
-        indices = indices.to(device)
-    opt = torch.optim.Adam(model.parameters(), lr=LR)
+    layer_map = [(ls, lt, idx.to(device)) for ls, lt, idx in (layer_map or [])]
+    opt = torch.optim.Adam(model.parameters(), lr=lr)
     steps_per_epoch = math.ceil(train["ids"].shape[0] / BATCH_SIZE)
     sched = get_linear_schedule_with_warmup(opt, 0, epochs * steps_per_epoch)
+    aug_gen = torch.Generator().manual_seed(20_000 + seed)
     history, best = [], -1.0
     for epoch in range(epochs):
         model.train()
@@ -201,21 +214,25 @@ def train_model(model, train, dev, out_dir: Path, device, seed: int, epochs: int
         sums = {"ce": 0.0, "kd": 0.0, "feat": 0.0}
         for ids, mask, labels in batches(train, BATCH_SIZE, shuffle=True, seed=seed * 1000 + epoch):
             ids, mask, labels = ids.to(device), mask.to(device), labels.to(device)
-            need_hidden = alpha > 0
-            out = model(input_ids=ids, attention_mask=mask, labels=labels, output_hidden_states=need_hidden)
-            loss = lam * out.loss
-            sums["ce"] += float(out.loss)
-            if teacher is not None and (alpha > 0 or beta > 0):
-                with torch.no_grad():
-                    t_out = teacher(input_ids=ids, attention_mask=mask, output_hidden_states=need_hidden)
-                if beta > 0:
-                    l_kd = kd_loss(out.logits, t_out.logits)
-                    loss = loss + beta * l_kd
-                    sums["kd"] += float(l_kd)
-                if alpha > 0:
-                    l_feat = flexkd_loss(out.hidden_states[-1], t_out.hidden_states[-1], indices, mask)
-                    loss = loss + alpha * l_feat
-                    sums["feat"] += float(l_feat)
+            views = [ids] + ([mask_tokens(ids, mask, aug_mask_prob, aug_gen)] if aug_mask_prob > 0 else [])
+            loss = 0.0
+            for view in views:
+                need_hidden = alpha > 0
+                out = model(input_ids=view, attention_mask=mask, labels=labels, output_hidden_states=need_hidden)
+                loss = loss + lam * out.loss
+                sums["ce"] += float(out.loss)
+                if teacher is not None and (alpha > 0 or beta > 0):
+                    with torch.no_grad():
+                        t_out = teacher(input_ids=view, attention_mask=mask, output_hidden_states=need_hidden)
+                    if beta > 0:
+                        l_kd = kd_loss(out.logits, t_out.logits)
+                        loss = loss + beta * l_kd
+                        sums["kd"] += float(l_kd)
+                    if alpha > 0:
+                        l_feat = sum(flexkd_loss(out.hidden_states[ls], t_out.hidden_states[lt], idx, mask)
+                                     for ls, lt, idx in layer_map)
+                        loss = loss + alpha * l_feat
+                        sums["feat"] += float(l_feat)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -246,43 +263,50 @@ def train_teacher(out_dir: Path, device) -> None:
     tmp.rename(teacher_dir)
 
 
-def select_units(out_dir: Path, device, k: int | None = None) -> None:
-    path = out_dir / "flex_indices.pt"
+def select_units(out_dir: Path, device, k: int | None = None, teacher_layers: tuple[int, ...] = (12,)) -> None:
+    """Appendix D unit selection. Reference: the last layer only (writes flex_indices.pt).
+    With several teacher layers (variant) it writes flex_indices_layers.pt = {layer: indices}."""
+    multi = tuple(teacher_layers) != (12,)
+    path = out_dir / ("flex_indices_layers.pt" if multi else "flex_indices.pt")
     if path.exists():
         log(f"unit selection present: {path}")
         return
     teacher = load_classifier(str(out_dir / "teacher")).to(device).eval()
     k = k or load_classifier(STUDENT_MODEL).config.hidden_size
     train = load_split(out_dir, "train")
-    scores = torch.zeros(teacher.config.hidden_size, device=device, dtype=torch.float64)
+    scores = {l: torch.zeros(teacher.config.hidden_size, device=device, dtype=torch.float64) for l in teacher_layers}
     for ids, mask, _ in batches(train, 16, shuffle=False):
         ids, mask = ids.to(device), mask.to(device)
         out = teacher(input_ids=ids, attention_mask=mask, output_hidden_states=True)
-        hidden = out.hidden_states[-1]
+        hidden = [out.hidden_states[l] for l in teacher_layers]
         functional = F.log_softmax(out.logits, dim=-1).sum()  # L(x): summed log-probabilities
-        (grad,) = torch.autograd.grad(functional, hidden)
-        m = mask.unsqueeze(-1).to(grad.dtype)
-        per_example = (grad.abs() * m).sum(dim=1) / m.sum(dim=1)  # g(x): mean over valid tokens
-        scores += per_example.sum(dim=0).double()
-    scores /= train["ids"].shape[0]  # G-hat, Eq. 7
-    order = torch.argsort(scores, descending=True)
-    indices = order[:k].cpu()
+        grads = torch.autograd.grad(functional, hidden)
+        m = mask.unsqueeze(-1).to(grads[0].dtype)
+        for l, grad in zip(teacher_layers, grads):
+            per_example = (grad.abs() * m).sum(dim=1) / m.sum(dim=1)  # g(x): mean over valid tokens
+            scores[l] += per_example.sum(dim=0).double()
+    info, chosen = {}, {}
+    for l in teacher_layers:
+        g = scores[l] / train["ids"].shape[0]  # G-hat, Eq. 7
+        order = torch.argsort(g, descending=True)
+        chosen[l] = order[:k].cpu()
+        share = float(g[order[:k]].sum()) / float(g.sum())
+        info[l] = {"top_k_share_of_total_contribution": share, "indices": chosen[l].tolist(),
+                   "G_hat_sorted": [float(x) for x in g[order].cpu()]}
+        log(f"teacher layer {l}: selected {k} units; top-k share of G-hat = {share:.3f}")
     tmp = path.with_suffix(".tmp")
-    torch.save(indices, tmp)
+    torch.save(chosen if multi else chosen[12], tmp)
     tmp.rename(path)
-    total = float(scores.sum())
-    (out_dir / "flex_selection.json").write_text(json.dumps({
-        "k": k,
-        "teacher_width": int(scores.numel()),
-        "top_k_share_of_total_contribution": float(scores[order[:k]].sum()) / total,
-        "indices": indices.tolist(),
-        "G_hat_sorted": [float(x) for x in scores[order].cpu()],
-    }, indent=2))
-    log(f"selected {k} units; top-k share of G-hat = {float(scores[order[:k]].sum()) / total:.3f}")
+    meta = {"k": k, "teacher_width": teacher.config.hidden_size}
+    if multi:
+        (out_dir / "flex_selection_layers.json").write_text(json.dumps({**meta, "layers": info}, indent=2))
+    else:
+        (out_dir / "flex_selection.json").write_text(json.dumps({**meta, **info[12]}, indent=2))
 
 
 def train_student(out_dir: Path, device, method: str, seed: int, submission_root: Path, name: str,
-                  alpha: float | None, beta: float | None, lam: float | None, epochs: int, units: str) -> None:
+                  alpha: float | None, beta: float | None, lam: float | None, epochs: int, units: str,
+                  lr: float = LR, layer_map: str = "4:12", aug_mask_prob: float = 0.0) -> None:
     run_dir = submission_root / name / f"seed{seed}"
     if complete(run_dir):
         log(f"present: {run_dir}")
@@ -295,21 +319,29 @@ def train_student(out_dir: Path, device, method: str, seed: int, submission_root
     teacher = load_classifier(str(out_dir / "teacher")) if (alpha > 0 or beta > 0) else None
     set_seed(seed)
     student = load_classifier(STUDENT_MODEL)
-    indices = None
+    pairs = [tuple(int(x) for x in p.split(":")) for p in layer_map.split(",")]
+    layers = None
     if alpha > 0:
         d_t, d_s = teacher.config.hidden_size, student.config.hidden_size
-        if units == "gradient":
-            indices = torch.load(out_dir / "flex_indices.pt", map_location="cpu")[:d_s]
+        if units == "gradient" and pairs == [(4, 12)]:
+            per_layer = {12: torch.load(out_dir / "flex_indices.pt", map_location="cpu")}
+        elif units == "gradient":  # variant: units selected per teacher layer (select --teacher-layers)
+            per_layer = torch.load(out_dir / "flex_indices_layers.pt", map_location="cpu")
         else:  # ablation: d_S teacher units drawn at random instead of by functional contribution
-            indices = torch.randperm(d_t, generator=torch.Generator().manual_seed(10_000 + seed))[:d_s]
+            per_layer = {lt: torch.randperm(d_t, generator=torch.Generator().manual_seed(10_000 + seed))
+                         for _, lt in pairs}
+        layers = [(ls, lt, per_layer[lt][:d_s]) for ls, lt in pairs]
     tmp = run_dir.parent / f".{run_dir.name}.tmp"
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(parents=True)
-    log(f"train {name}/seed{seed}: method={method} alpha={alpha} beta={beta} lambda={lam} epochs={epochs} units={units}")
-    info = train_model(student, train, dev, tmp, device, seed, epochs, teacher, indices, alpha, beta, lam)
+    log(f"train {name}/seed{seed}: method={method} alpha={alpha} beta={beta} lambda={lam} epochs={epochs} "
+        f"units={units} lr={lr} layer_map={layer_map} aug_mask_prob={aug_mask_prob}")
+    info = train_model(student, train, dev, tmp, device, seed, epochs, teacher, layers, alpha, beta, lam,
+                       lr=lr, aug_mask_prob=aug_mask_prob)
     (tmp / "run_info.json").write_text(json.dumps({
         "method": method, "seed": seed, "alpha": alpha, "beta": beta, "lambda": lam, "epochs": epochs,
-        "units": units if alpha > 0 else None, "max_length": MAX_LENGTH, "batch_size": BATCH_SIZE, "lr": LR, **info,
+        "units": units if alpha > 0 else None, "layer_map": layer_map if alpha > 0 else None,
+        "aug_mask_prob": aug_mask_prob, "max_length": MAX_LENGTH, "batch_size": BATCH_SIZE, "lr": lr, **info,
     }, indent=2))
     tmp.rename(run_dir)
 
@@ -329,6 +361,11 @@ def main() -> None:
     parser.add_argument("--lam", type=float, default=None)
     parser.add_argument("--epochs", type=int, default=EPOCHS)
     parser.add_argument("--units", choices=("gradient", "random"), default="gradient")
+    parser.add_argument("--lr", type=float, default=LR)
+    parser.add_argument("--layer-map", default="4:12",
+                        help="student_layer:teacher_layer pairs for the Flex-KD term (reference 4:12; variant 1:3,2:6,3:9,4:12)")
+    parser.add_argument("--teacher-layers", default="12", help="select stage: teacher layers to score (reference 12)")
+    parser.add_argument("--aug-mask-prob", type=float, default=0.0, help="variant: add a token-masked view per batch")
     args = parser.parse_args()
 
     out_dir = Path(args.output_dir)
@@ -340,10 +377,11 @@ def main() -> None:
     if args.stage == "teacher":
         train_teacher(out_dir, device)
     elif args.stage == "select":
-        select_units(out_dir, device)
+        select_units(out_dir, device, teacher_layers=tuple(int(x) for x in args.teacher_layers.split(",")))
     elif args.stage == "student":
         train_student(out_dir, device, args.method, args.seed, submission_root, args.name or NAMES[args.method],
-                      args.alpha, args.beta, args.lam, args.epochs, args.units)
+                      args.alpha, args.beta, args.lam, args.epochs, args.units,
+                      args.lr, args.layer_map, args.aug_mask_prob)
     else:
         prepare(out_dir)
         train_teacher(out_dir, device)

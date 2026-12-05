@@ -1,0 +1,145 @@
+[B] [run] ft/seed1  (elapsed 59s)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/method/flexkd_classification.py:133: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(tokenized_path(out_dir), map_location="cpu")[split]
+Some weights of BertForSequenceClassification were not initialized from the model checkpoint at data/downloads/models/TinyBERT_General_4L_312D and are newly initialized: ['classifier.bias', 'classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[01:44:22] train student_ft/seed1: method=ft alpha=0.0 beta=0.0 lambda=1.0 epochs=3 units=gradient
+[01:44:51] .seed1.tmp epoch 1: {'epoch': 1, 'dev_accuracy': 85.95304417031437, 'seconds': 25.4, 'ce': 0.4079333990865312, 'kd': 0.0, 'feat': 0.0}
+[01:45:16] .seed1.tmp epoch 2: {'epoch': 2, 'dev_accuracy': 87.90290489454834, 'seconds': 21.6, 'ce': 0.30156626469713754, 'kd': 0.0, 'feat': 0.0}
+[01:45:37] .seed1.tmp epoch 3: {'epoch': 3, 'dev_accuracy': 87.10704337445284, 'seconds': 21.7, 'ce': 0.22638872236196297, 'kd': 0.0, 'feat': 0.0}
+[B] [done] ft/seed1  in 91s
+[B] [run] ft/seed2  (elapsed 150s)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/method/flexkd_classification.py:133: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(tokenized_path(out_dir), map_location="cpu")[split]
+Some weights of BertForSequenceClassification were not initialized from the model checkpoint at data/downloads/models/TinyBERT_General_4L_312D and are newly initialized: ['classifier.bias', 'classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[01:45:49] train student_ft/seed2: method=ft alpha=0.0 beta=0.0 lambda=1.0 epochs=3 units=gradient
+[01:46:12] .seed2.tmp epoch 1: {'epoch': 1, 'dev_accuracy': 86.66931953840032, 'seconds': 22.7, 'ce': 0.4203512483020984, 'kd': 0.0, 'feat': 0.0}
+[01:46:37] .seed2.tmp epoch 2: {'epoch': 2, 'dev_accuracy': 86.8682849184242, 'seconds': 22.1, 'ce': 0.30679094048839145, 'kd': 0.0, 'feat': 0.0}
+[01:46:59] .seed2.tmp epoch 3: {'epoch': 3, 'dev_accuracy': 87.46518105849582, 'seconds': 22.0, 'ce': 0.2252563588176756, 'kd': 0.0, 'feat': 0.0}
+[B] [done] ft/seed2  in 82s
+[B] [run] ft/seed3  (elapsed 232s)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/method/flexkd_classification.py:133: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(tokenized_path(out_dir), map_location="cpu")[split]
+Some weights of BertForSequenceClassification were not initialized from the model checkpoint at data/downloads/models/TinyBERT_General_4L_312D and are newly initialized: ['classifier.bias', 'classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[01:47:09] train student_ft/seed3: method=ft alpha=0.0 beta=0.0 lambda=1.0 epochs=3 units=gradient
+[01:47:33] .seed3.tmp epoch 1: {'epoch': 1, 'dev_accuracy': 84.958217270195, 'seconds': 22.4, 'ce': 0.4147391859084177, 'kd': 0.0, 'feat': 0.0}
+[01:47:57] .seed3.tmp epoch 2: {'epoch': 2, 'dev_accuracy': 87.22642260246717, 'seconds': 22.0, 'ce': 0.3095880188617745, 'kd': 0.0, 'feat': 0.0}
+[01:48:20] .seed3.tmp epoch 3: {'epoch': 3, 'dev_accuracy': 87.54476721050537, 'seconds': 22.1, 'ce': 0.2232236152273619, 'kd': 0.0, 'feat': 0.0}
+[B] [done] ft/seed3  in 80s
+[B] [run] kd/seed1  (elapsed 343s)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/method/flexkd_classification.py:133: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(tokenized_path(out_dir), map_location="cpu")[split]
+Some weights of BertForSequenceClassification were not initialized from the model checkpoint at data/downloads/models/TinyBERT_General_4L_312D and are newly initialized: ['classifier.bias', 'classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[01:49:01] train student_kd/seed1: method=kd alpha=0.0 beta=0.5 lambda=0.5 epochs=3 units=gradient
+[01:49:44] .seed1.tmp epoch 1: {'epoch': 1, 'dev_accuracy': 87.26621567847195, 'seconds': 41.7, 'ce': 0.48953713876180677, 'kd': 1.2230965529314375, 'feat': 0.0}
+[01:50:27] .seed1.tmp epoch 2: {'epoch': 2, 'dev_accuracy': 87.42538798249105, 'seconds': 40.8, 'ce': 0.4430678949414874, 'kd': 0.8431861609477604, 'feat': 0.0}
+[01:51:09] .seed1.tmp epoch 3: {'epoch': 3, 'dev_accuracy': 87.58456028651015, 'seconds': 41.6, 'ce': 0.31263360718759825, 'kd': 0.5615160945869687, 'feat': 0.0}
+[B] [done] kd/seed1  in 139s
+[B] [run] kd/seed2  (elapsed 482s)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/method/flexkd_classification.py:133: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(tokenized_path(out_dir), map_location="cpu")[split]
+Some weights of BertForSequenceClassification were not initialized from the model checkpoint at data/downloads/models/TinyBERT_General_4L_312D and are newly initialized: ['classifier.bias', 'classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[01:51:19] train student_kd/seed2: method=kd alpha=0.0 beta=0.5 lambda=0.5 epochs=3 units=gradient
+[01:52:02] .seed2.tmp epoch 1: {'epoch': 1, 'dev_accuracy': 87.02745722244329, 'seconds': 41.3, 'ce': 0.5035847105237923, 'kd': 1.229475341652454, 'feat': 0.0}
+[01:52:46] .seed2.tmp epoch 2: {'epoch': 2, 'dev_accuracy': 87.1866295264624, 'seconds': 41.1, 'ce': 0.4376279425079898, 'kd': 0.8324614895444081, 'feat': 0.0}
+[01:53:27] .seed2.tmp epoch 3: {'epoch': 3, 'dev_accuracy': 87.70393951452448, 'seconds': 40.9, 'ce': 0.3046973727110738, 'kd': 0.5486518033976958, 'feat': 0.0}
+[B] [done] kd/seed2  in 137s
+[B] [run] kd/seed3  (elapsed 619s)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/method/flexkd_classification.py:133: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(tokenized_path(out_dir), map_location="cpu")[split]
+Some weights of BertForSequenceClassification were not initialized from the model checkpoint at data/downloads/models/TinyBERT_General_4L_312D and are newly initialized: ['classifier.bias', 'classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[01:53:37] train student_kd/seed3: method=kd alpha=0.0 beta=0.5 lambda=0.5 epochs=3 units=gradient
+[01:54:20] .seed3.tmp epoch 1: {'epoch': 1, 'dev_accuracy': 85.03780342220453, 'seconds': 41.7, 'ce': 0.5006828667553823, 'kd': 1.2177919058801094, 'feat': 0.0}
+[01:55:05] .seed3.tmp epoch 2: {'epoch': 2, 'dev_accuracy': 87.90290489454834, 'seconds': 41.9, 'ce': 0.44465032610049976, 'kd': 0.8481992284095757, 'feat': 0.0}
+[01:55:46] .seed3.tmp epoch 3: {'epoch': 3, 'dev_accuracy': 87.78352566653402, 'seconds': 41.1, 'ce': 0.3042152403069117, 'kd': 0.5470267788446413, 'feat': 0.0}
+[B] [done] kd/seed3  in 139s
+[B] [run] variant flexkd_plus_logit_kd/seed2 (elapsed 758s)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/method/flexkd_classification.py:133: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(tokenized_path(out_dir), map_location="cpu")[split]
+Some weights of BertForSequenceClassification were not initialized from the model checkpoint at data/downloads/models/TinyBERT_General_4L_312D and are newly initialized: ['classifier.bias', 'classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+/home/user/method/flexkd_classification.py:302: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  indices = torch.load(out_dir / "flex_indices.pt", map_location="cpu")[:d_s]
+[01:55:56] train student_proposed/seed2: method=flexkd alpha=0.5 beta=0.5 lambda=0.5 epochs=3 units=gradient
+[01:56:41] .seed2.tmp epoch 1: {'epoch': 1, 'dev_accuracy': 88.7783525666534, 'seconds': 43.8, 'ce': 0.47569943858229075, 'kd': 1.1109349505183341, 'feat': 58.97839992235497}
+[01:57:27] .seed2.tmp epoch 2: {'epoch': 2, 'dev_accuracy': 89.17628332670115, 'seconds': 43.7, 'ce': 0.32206324620781335, 'kd': 0.6398173538876525, 'feat': 29.35829651936735}
+[01:58:11] .seed2.tmp epoch 3: {'epoch': 3, 'dev_accuracy': 89.93235177079188, 'seconds': 43.6, 'ce': 0.22625894878205902, 'kd': 0.4220541104174387, 'feat': 21.56601680822111}
+[B] [done] variant flexkd_plus_logit_kd/seed2 in 145s
+[B] [run] variant flexkd_plus_logit_kd/seed3 (elapsed 903s)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/method/flexkd_classification.py:133: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(tokenized_path(out_dir), map_location="cpu")[split]
+Some weights of BertForSequenceClassification were not initialized from the model checkpoint at data/downloads/models/TinyBERT_General_4L_312D and are newly initialized: ['classifier.bias', 'classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+/home/user/method/flexkd_classification.py:302: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  indices = torch.load(out_dir / "flex_indices.pt", map_location="cpu")[:d_s]
+[01:58:21] train student_proposed/seed3: method=flexkd alpha=0.5 beta=0.5 lambda=0.5 epochs=3 units=gradient
+[01:59:07] .seed3.tmp epoch 1: {'epoch': 1, 'dev_accuracy': 88.18145642658178, 'seconds': 44.6, 'ce': 0.47980856559453355, 'kd': 1.1195499171068537, 'feat': 59.85916338879542}
+[01:59:55] .seed3.tmp epoch 2: {'epoch': 2, 'dev_accuracy': 89.733386390768, 'seconds': 44.9, 'ce': 0.3230332649712229, 'kd': 0.6435034396193129, 'feat': 29.309469647612787}
+[02:00:39] .seed3.tmp epoch 3: {'epoch': 3, 'dev_accuracy': 89.49462793473936, 'seconds': 44.0, 'ce': 0.23192057550214867, 'kd': 0.432472502160718, 'feat': 21.525019803618843}
+[B] [done] variant flexkd_plus_logit_kd/seed3 in 148s
+[B] [run] variant flexkd_random_units/seed3 (elapsed 1051s)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/method/flexkd_classification.py:133: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(tokenized_path(out_dir), map_location="cpu")[split]
+Some weights of BertForSequenceClassification were not initialized from the model checkpoint at data/downloads/models/TinyBERT_General_4L_312D and are newly initialized: ['classifier.bias', 'classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[02:00:49] train student_proposed/seed3: method=flexkd alpha=0.5 beta=0.0 lambda=0.5 epochs=3 units=random
+[02:01:36] .seed3.tmp epoch 1: {'epoch': 1, 'dev_accuracy': 88.73855949064863, 'seconds': 44.9, 'ce': 0.3851025166027765, 'kd': 0.0, 'feat': 63.8982537438207}
+[02:02:21] .seed3.tmp epoch 2: {'epoch': 2, 'dev_accuracy': 90.09152407481098, 'seconds': 43.0, 'ce': 0.24254895201431967, 'kd': 0.0, 'feat': 33.56913511085578}
+[02:03:04] .seed3.tmp epoch 3: {'epoch': 3, 'dev_accuracy': 89.01711102268206, 'seconds': 42.8, 'ce': 0.17270955556244247, 'kd': 0.0, 'feat': 25.143043052085734}
+[B] [done] variant flexkd_random_units/seed3 in 146s
+[B] [run] variant flexkd_five_epochs/seed2 (elapsed 1197s)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/method/flexkd_classification.py:133: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(tokenized_path(out_dir), map_location="cpu")[split]
+Some weights of BertForSequenceClassification were not initialized from the model checkpoint at data/downloads/models/TinyBERT_General_4L_312D and are newly initialized: ['classifier.bias', 'classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+/home/user/method/flexkd_classification.py:302: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  indices = torch.load(out_dir / "flex_indices.pt", map_location="cpu")[:d_s]
+[02:03:14] train student_proposed/seed2: method=flexkd alpha=0.5 beta=0.0 lambda=0.5 epochs=5 units=gradient
+[02:03:59] .seed2.tmp epoch 1: {'epoch': 1, 'dev_accuracy': 86.90807799442896, 'seconds': 42.6, 'ce': 0.3870387506763686, 'kd': 0.0, 'feat': 58.56904701184056}
+[02:04:43] .seed2.tmp epoch 2: {'epoch': 2, 'dev_accuracy': 88.57938718662953, 'seconds': 42.3, 'ce': 0.24897894368476156, 'kd': 0.0, 'feat': 29.04808051456382}
+[02:05:26] .seed2.tmp epoch 3: {'epoch': 3, 'dev_accuracy': 90.76800636689217, 'seconds': 42.5, 'ce': 0.17711794925053487, 'kd': 0.0, 'feat': 20.732394174509988}
+[02:06:09] .seed2.tmp epoch 4: {'epoch': 4, 'dev_accuracy': 90.37007560684441, 'seconds': 42.6, 'ce': 0.13165645362262302, 'kd': 0.0, 'feat': 16.678955970561958}
+[02:06:53] .seed2.tmp epoch 5: {'epoch': 5, 'dev_accuracy': 89.85276561878233, 'seconds': 43.9, 'ce': 0.10646315505221216, 'kd': 0.0, 'feat': 14.59940347193145}
+[B] [done] variant flexkd_five_epochs/seed2 in 228s
+[B] [run] variant flexkd_five_epochs/seed3 (elapsed 1425s)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/method/flexkd_classification.py:133: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(tokenized_path(out_dir), map_location="cpu")[split]
+Some weights of BertForSequenceClassification were not initialized from the model checkpoint at data/downloads/models/TinyBERT_General_4L_312D and are newly initialized: ['classifier.bias', 'classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+/home/user/method/flexkd_classification.py:302: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  indices = torch.load(out_dir / "flex_indices.pt", map_location="cpu")[:d_s]
+[02:07:03] train student_proposed/seed3: method=flexkd alpha=0.5 beta=0.0 lambda=0.5 epochs=5 units=gradient
+[02:07:49] .seed3.tmp epoch 1: {'epoch': 1, 'dev_accuracy': 88.57938718662953, 'seconds': 44.2, 'ce': 0.3869495709118248, 'kd': 0.0, 'feat': 59.75975636204381}
+[02:08:35] .seed3.tmp epoch 2: {'epoch': 2, 'dev_accuracy': 89.65380023875845, 'seconds': 43.7, 'ce': 0.24947557333583156, 'kd': 0.0, 'feat': 28.997661192448525}
+[02:09:19] .seed3.tmp epoch 3: {'epoch': 3, 'dev_accuracy': 88.02228412256268, 'seconds': 43.7, 'ce': 0.17769772677948384, 'kd': 0.0, 'feat': 20.67504222992687}
+[02:10:03] .seed3.tmp epoch 4: {'epoch': 4, 'dev_accuracy': 89.0966971746916, 'seconds': 43.5, 'ce': 0.13505538285985572, 'kd': 0.0, 'feat': 16.711249383731655}
+[02:10:45] .seed3.tmp epoch 5: {'epoch': 5, 'dev_accuracy': 89.33545563072026, 'seconds': 42.5, 'ce': 0.1075624475595702, 'kd': 0.0, 'feat': 14.761346907600394}
+[B] [done] variant flexkd_five_epochs/seed3 in 233s
+[B] finished after 1658s

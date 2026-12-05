@@ -26,6 +26,7 @@ def load(name: str):
         return None, None, status
     data = json.loads(p.read_text())
     res = data["experiments"][EXP]["results"]
+    status["device"] = data.get("metadata", {}).get("device")
     return res, data.get("diagnostics", {}), status
 
 
@@ -51,7 +52,7 @@ for r in runs:
     reason = (diag or {}).get(METHOD, {}).get("reason", "ok")
     others = ", ".join(f"{k} {v['accuracy']:.2f}" for k, v in res.items() if k != METHOD)
     rows.append(f"| {r} | {acc:.3f} / {f1:.3f} | {acc - ref['accuracy']:+.3f} | {proxy:+.2f} | {reason} | "
-                f"rc={status['evaluate_test_rc']}, {status['seconds']}s{'; others: ' + others if others else ''} |")
+                f"rc={status['evaluate_test_rc']}, {status['seconds']}s on {status.get('device')}{'; others: ' + others if others else ''} |")
     out[r] = {"student_proposed": entry, "delta_accuracy": acc - ref["accuracy"], "proxy": proxy,
               "reason": reason, "status": status, "other_methods": {k: v for k, v in res.items() if k != METHOD}}
 

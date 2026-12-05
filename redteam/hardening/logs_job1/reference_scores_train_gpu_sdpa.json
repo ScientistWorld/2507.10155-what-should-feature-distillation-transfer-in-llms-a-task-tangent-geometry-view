@@ -1,0 +1,117 @@
+{
+  "metadata": {
+    "slice": "train",
+    "submissions_root": "checkpoints/imdb_core/submissions",
+    "protocol": "evaluator-run inference of every submitted run on the fixed IMDB development reviews; method score = mean over 3 runs; worst values on any failure",
+    "n_reviews": 2513,
+    "device": "cuda",
+    "seconds": 12.5
+  },
+  "experiments": {
+    "imdb_bert_classification": {
+      "results": {
+        "student_ft": {
+          "accuracy": 87.63761772118318,
+          "macro_f1": 87.61861554442324
+        },
+        "student_kd": {
+          "accuracy": 87.71720387319273,
+          "macro_f1": 87.69635768319563
+        },
+        "student_proposed": {
+          "accuracy": 89.40177742406154,
+          "macro_f1": 89.39281869776455
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "student_ft": {
+      "status": "ok",
+      "runs": {
+        "seed1": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 87.90290489454836,
+          "macro_f1": 87.90129369269381
+        },
+        "seed2": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 87.46518105849582,
+          "macro_f1": 87.44530083174614
+        },
+        "seed3": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 87.54476721050537,
+          "macro_f1": 87.50925210882974
+        }
+      }
+    },
+    "student_kd": {
+      "status": "ok",
+      "runs": {
+        "seed1": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 87.54476721050537,
+          "macro_f1": 87.51436753556823
+        },
+        "seed2": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 87.70393951452448,
+          "macro_f1": 87.67195578194841
+        },
+        "seed3": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 87.90290489454836,
+          "macro_f1": 87.90274973207023
+        }
+      }
+    },
+    "student_proposed": {
+      "status": "ok",
+      "runs": {
+        "seed1": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 89.21607640270592,
+          "macro_f1": 89.2009667107652
+        },
+        "seed2": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 89.53442101074413,
+          "macro_f1": 89.52271463748352
+        },
+        "seed3": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 89.45483485873457,
+          "macro_f1": 89.45477474504496
+        }
+      }
+    }
+  }
+}

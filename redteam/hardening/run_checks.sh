@@ -32,7 +32,8 @@ python -m eval.test.classification --submissions-root checkpoints/imdb_core/subm
 
 echo "== variants"
 DUMPS=(--dump ref=tmp/dumps/reference)
-for v in flexkd_plus_logit_kd flexkd_five_epochs flexkd_random_units flexkd_one_epoch; do
+for v in flexkd_plus_logit_kd flexkd_five_epochs flexkd_lr1e-4 flexkd_multilayer flexkd_masked_aug \
+         flexkd_masked_aug_plus_logit_kd flexkd_random_units flexkd_one_epoch; do
   [ -d "checkpoints/variants/$v/submissions" ] || { echo "missing variant $v"; continue; }
   bash "$H/hidden_test.sh" "variant_$v" "checkpoints/variants/$v"
   python -m eval.train.classification --submissions-root "checkpoints/variants/$v/submissions" \
@@ -55,3 +56,9 @@ for d in checkpoints/hardening/*/; do
 done
 
 python "$H/summary.py"
+
+echo "== CPU fallback: reference scored on CPU, compared run by run with the GPU predictions"
+timeout 3000 python -m eval.test.classification --device cpu --submissions-root checkpoints/imdb_core/submissions \
+  --output "$H/results/cpu_reference_scores_test.json" --dump-predictions tmp/dumps/reference_cpu > "$H/logs/cpu_check.log" 2>&1
+echo "cpu evaluator rc=$?"
+python "$H/cpu_vs_gpu.py"

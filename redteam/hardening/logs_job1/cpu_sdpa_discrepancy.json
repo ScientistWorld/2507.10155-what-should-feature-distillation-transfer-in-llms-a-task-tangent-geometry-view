@@ -1,0 +1,8 @@
+{
+  "note": "Job be62c6fd-cfe (cancelled). The sandboxed hidden test had lost GPU access (env -i dropped LD_LIBRARY_PATH), so it ran the evaluator on CPU with transformers' default SDPA attention, while the direct evaluation ran on GPU. The same weights scored 1.5-2 points lower on CPU. Fixed by loading submissions with attn_implementation='eager' (and keeping GPU access in the sandbox). Values: 3-run mean test accuracy (%), 25,000 reviews; numbers copied from that job's outputs before they were overwritten.",
+  "reference_gpu_sdpa": {"student_ft": 88.924, "student_kd": 89.015, "student_proposed": 90.220},
+  "reference_cpu_sdpa": {"student_ft": 86.836, "student_kd": 87.559, "student_proposed": 88.731},
+  "variants_student_proposed_gpu_sdpa": {"flexkd_plus_logit_kd": 90.337, "flexkd_five_epochs": 90.220, "flexkd_random_units": 90.324},
+  "variants_student_proposed_cpu_sdpa": {"flexkd_plus_logit_kd": 88.812, "flexkd_five_epochs": 88.556, "flexkd_random_units": 88.435},
+  "cpu_seconds_reference_9_models": 1069
+}

@@ -94,7 +94,8 @@ def main() -> None:
         from transformers import BertForSequenceClassification
 
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        model = BertForSequenceClassification.from_pretrained(args.teacher, local_files_only=True).to(device).eval()
+        model = BertForSequenceClassification.from_pretrained(
+            args.teacher, local_files_only=True, attn_implementation="eager").to(device).eval()
         preds = predict(model, make_batches(texts, 64), len(y), device)
         report["teacher_ungated"] = metrics(preds, labels)
 
