@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim
-notes: "Red-team resume after worker loss: random-unit ablation seeds 2 and 3, better variant (max_len 512) seed 1; completed runs are skipped (~45 min)."
+notes: "Red-team done (REDTEAM.md): scores follow generic accuracy (512-token +2.5, less training lower) but not the paper's idea (random units >= Flex-KD, Flex-KD ~ FT/KD over 4 seeds, sd 0.54); hidden test trusts method-written labels/ids/size/capacity, 8+ shortcuts reach 100 or beat reference."

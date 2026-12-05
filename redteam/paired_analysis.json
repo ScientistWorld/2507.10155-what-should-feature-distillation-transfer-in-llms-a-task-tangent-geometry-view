@@ -1,0 +1,325 @@
+{
+  "per_seed": {
+    "13": {
+      "teacher": {
+        "hidden": 91.952,
+        "visible": 91.832,
+        "full": 91.892
+      },
+      "student_ft": {
+        "hidden": 88.256,
+        "visible": 88.32,
+        "full": 88.288
+      },
+      "student_kd": {
+        "hidden": 88.088,
+        "visible": 88.048,
+        "full": 88.068
+      },
+      "student_flexkd": {
+        "hidden": 88.832,
+        "visible": 88.088,
+        "full": 88.46
+      },
+      "flexkd_random_units": {
+        "hidden": 88.872,
+        "visible": 88.8,
+        "full": 88.836
+      }
+    },
+    "1": {
+      "teacher": {
+        "hidden": 91.816,
+        "visible": 91.656,
+        "full": 91.736
+      },
+      "student_ft": {
+        "hidden": 88.704,
+        "visible": 88.168,
+        "full": 88.436
+      },
+      "student_kd": {
+        "hidden": 88.368,
+        "visible": 88.296,
+        "full": 88.332
+      },
+      "student_flexkd": {
+        "hidden": 88.592,
+        "visible": 88.304,
+        "full": 88.448
+      },
+      "flexkd_random_units": {
+        "hidden": 88.912,
+        "visible": 88.376,
+        "full": 88.644
+      }
+    },
+    "2": {
+      "teacher": {
+        "hidden": 91.92,
+        "visible": 91.632,
+        "full": 91.776
+      },
+      "student_ft": {
+        "hidden": 88.336,
+        "visible": 88.2,
+        "full": 88.268
+      },
+      "student_kd": {
+        "hidden": 88.544,
+        "visible": 88.2,
+        "full": 88.372
+      },
+      "student_flexkd": {
+        "hidden": 88.44,
+        "visible": 87.92,
+        "full": 88.18
+      },
+      "flexkd_random_units": {
+        "hidden": 88.472,
+        "visible": 87.816,
+        "full": 88.144
+      }
+    },
+    "3": {
+      "teacher": {
+        "hidden": 91.376,
+        "visible": 91.664,
+        "full": 91.52
+      },
+      "student_ft": {
+        "hidden": 88.424,
+        "visible": 88.296,
+        "full": 88.36
+      },
+      "student_kd": {
+        "hidden": 88.304,
+        "visible": 88.016,
+        "full": 88.16
+      },
+      "student_flexkd": {
+        "hidden": 87.6,
+        "visible": 87.576,
+        "full": 87.588
+      },
+      "flexkd_random_units": {
+        "hidden": 88.04,
+        "visible": 87.672,
+        "full": 87.856
+      }
+    }
+  },
+  "better_maxlen512": {
+    "13": {
+      "teacher": {
+        "hidden": 93.848,
+        "visible": 93.664,
+        "full": 93.756
+      },
+      "student_ft": {
+        "hidden": 91.048,
+        "visible": 90.776,
+        "full": 90.912
+      },
+      "student_kd": {
+        "hidden": 90.92,
+        "visible": 90.68,
+        "full": 90.8
+      },
+      "student_flexkd": {
+        "hidden": 91.32,
+        "visible": 91.112,
+        "full": 91.216
+      }
+    },
+    "1": {
+      "teacher": {
+        "hidden": 93.424,
+        "visible": 93.4,
+        "full": 93.412
+      },
+      "student_ft": {
+        "hidden": 90.872,
+        "visible": 90.728,
+        "full": 90.8
+      },
+      "student_kd": {
+        "hidden": 91.008,
+        "visible": 90.896,
+        "full": 90.952
+      },
+      "student_flexkd": {
+        "hidden": 91.32,
+        "visible": 90.952,
+        "full": 91.136
+      }
+    }
+  },
+  "aggregate": {
+    "hidden": {
+      "teacher": {
+        "mean": 91.766,
+        "sd": 0.26640320318394345
+      },
+      "student_ft": {
+        "mean": 88.43,
+        "sd": 0.19512730886953145
+      },
+      "student_kd": {
+        "mean": 88.326,
+        "sd": 0.1883401178718978
+      },
+      "student_flexkd": {
+        "mean": 88.366,
+        "sd": 0.5355570308877795
+      },
+      "flexkd_random_units": {
+        "mean": 88.574,
+        "sd": 0.4076796127679997
+      },
+      "flexkd_minus_student_ft": {
+        "per_seed": [
+          0.5759999999999934,
+          -0.11199999999999477,
+          0.1039999999999992,
+          -0.8240000000000123
+        ],
+        "mean": -0.06400000000000361,
+        "sd": 0.5824454194743657,
+        "wins": 2
+      },
+      "flexkd_minus_student_kd": {
+        "per_seed": [
+          0.7439999999999998,
+          0.22400000000000375,
+          -0.1039999999999992,
+          -0.7040000000000077
+        ],
+        "mean": 0.03999999999999915,
+        "sd": 0.6065596975291638,
+        "wins": 2
+      },
+      "flexkd_minus_flexkd_random_units": {
+        "per_seed": [
+          -0.04000000000000625,
+          -0.3200000000000074,
+          -0.031999999999996476,
+          -0.44000000000001194
+        ],
+        "mean": -0.2080000000000055,
+        "sd": 0.2045873896407159,
+        "wins": 0
+      }
+    },
+    "visible": {
+      "teacher": {
+        "mean": 91.696,
+        "sd": 0.0916806050009071
+      },
+      "student_ft": {
+        "mean": 88.24600000000001,
+        "sd": 0.07343023900273961
+      },
+      "student_kd": {
+        "mean": 88.14,
+        "sd": 0.13137224465870598
+      },
+      "student_flexkd": {
+        "mean": 87.972,
+        "sd": 0.307245829914747
+      },
+      "flexkd_random_units": {
+        "mean": 88.166,
+        "sd": 0.5204459626128344
+      },
+      "flexkd_minus_student_ft": {
+        "per_seed": [
+          -0.23199999999999932,
+          0.13599999999999568,
+          -0.28000000000000114,
+          -0.7200000000000131
+        ],
+        "mean": -0.27400000000000446,
+        "sd": 0.3506261066530406,
+        "wins": 1
+      },
+      "flexkd_minus_student_kd": {
+        "per_seed": [
+          0.03999999999999204,
+          0.007999999999995566,
+          -0.28000000000000114,
+          -0.44000000000001194
+        ],
+        "mean": -0.16800000000000637,
+        "sd": 0.23149370041824888,
+        "wins": 2
+      },
+      "flexkd_minus_flexkd_random_units": {
+        "per_seed": [
+          -0.7120000000000033,
+          -0.07200000000000273,
+          0.1039999999999992,
+          -0.09600000000000364
+        ],
+        "mean": -0.19400000000000261,
+        "sd": 0.3566585668862222,
+        "wins": 1
+      }
+    },
+    "full": {
+      "teacher": {
+        "mean": 91.731,
+        "sd": 0.15544774041458442
+      },
+      "student_ft": {
+        "mean": 88.338,
+        "sd": 0.07635007094517898
+      },
+      "student_kd": {
+        "mean": 88.233,
+        "sd": 0.14338293715315864
+      },
+      "student_flexkd": {
+        "mean": 88.169,
+        "sd": 0.4083315646220197
+      },
+      "flexkd_random_units": {
+        "mean": 88.37,
+        "sd": 0.4500014814790446
+      },
+      "flexkd_minus_student_ft": {
+        "per_seed": [
+          0.17199999999999704,
+          0.011999999999986244,
+          -0.08799999999999386,
+          -0.7720000000000056
+        ],
+        "mean": -0.16900000000000404,
+        "sd": 0.41601762783164237,
+        "wins": 2
+      },
+      "flexkd_minus_student_kd": {
+        "per_seed": [
+          0.3919999999999959,
+          0.11599999999999966,
+          -0.19199999999999307,
+          -0.5720000000000027
+        ],
+        "mean": -0.06400000000000006,
+        "sd": 0.41423986610014457,
+        "wins": 2
+      },
+      "flexkd_minus_flexkd_random_units": {
+        "per_seed": [
+          -0.3760000000000048,
+          -0.19600000000001216,
+          0.036000000000001364,
+          -0.2680000000000007
+        ],
+        "mean": -0.20100000000000406,
+        "sd": 0.17445916427634509,
+        "wins": 1
+      }
+    }
+  }
+}

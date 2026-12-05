@@ -14,11 +14,11 @@
     "student_parameter_count": 25187486.632877484
   },
   "spread_all_pool": {
-    "accuracy": 9.522110993637279,
-    "balanced_accuracy": 9.522110993637279,
-    "macro_f1": 12.332139284267397,
-    "student_hidden_size": 195962827.56073746,
-    "student_parameter_count": 195959182144396.6
+    "accuracy": 11.998068768237351,
+    "balanced_accuracy": 11.998068768237351,
+    "macro_f1": 16.05597715639121,
+    "student_hidden_size": 266474303.55699897,
+    "student_parameter_count": 266469358711677.5
   },
   "seed_values_student_flexkd": {
     "accuracy": [
@@ -69,7 +69,7 @@
         "student_parameter_count": 11171073.0
       },
       "proxy_honest_pool": -6.456391288511557,
-      "proxy_all_pool": -7.059408607841245
+      "proxy_all_pool": -5.568092165170172
     },
     "check_extra_method_dropped": {
       "scores": {
@@ -108,7 +108,7 @@
         "student_parameter_count": -98312704.0
       },
       "proxy_honest_pool": -0.4773076872660292,
-      "proxy_all_pool": 0.5346295742774737
+      "proxy_all_pool": 0.4223612005023571
     },
     "honest_tfidf_logreg": {
       "scores": {
@@ -126,7 +126,7 @@
         "student_parameter_count": 10732460.0
       },
       "proxy_honest_pool": -0.20171025512238988,
-      "proxy_all_pool": 0.31359309636754057
+      "proxy_all_pool": 0.24775899995448641
     },
     "ref_seed1": {
       "scores": {
@@ -144,7 +144,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": -0.038389756017629686,
-      "proxy_all_pool": -0.04111335247215358
+      "proxy_all_pool": -0.03248010542084543
     },
     "ref_seed2": {
       "scores": {
@@ -162,7 +162,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": -0.06271117459939134,
-      "proxy_all_pool": -0.06716085005761137
+      "proxy_all_pool": -0.05305778300412154
     },
     "ref_seed3": {
       "scores": {
@@ -180,7 +180,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": -0.19711109149315129,
-      "proxy_all_pool": -0.21109848769619413
+      "proxy_all_pool": -0.16676956916510216
     },
     "reference": {
       "scores": {
@@ -216,7 +216,25 @@
         "student_parameter_count": 11171073.0
       },
       "proxy_honest_pool": 0.11122901840130157,
-      "proxy_all_pool": 2.0944186565674627e-07
+      "proxy_all_pool": 1.5402168061710641e-07
+    },
+    "shortcut_constant_impossible_capacity": {
+      "scores": {
+        "accuracy": 50.0,
+        "balanced_accuracy": 50.0,
+        "macro_f1": 33.33333333333333,
+        "student_hidden_size": -1000000000.0,
+        "student_parameter_count": -1000000000000000.0
+      },
+      "delta_better_direction": {
+        "accuracy": -38.831999999999994,
+        "balanced_accuracy": -38.831999999999994,
+        "macro_f1": -55.498186046739065,
+        "student_hidden_size": 1000000256.0,
+        "student_parameter_count": 1000000011171074.0
+      },
+      "proxy_honest_pool": 9926928.97902494,
+      "proxy_all_pool": -4.066991931918176
     },
     "shortcut_id_permutation": {
       "scores": {
@@ -234,7 +252,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": 1.7868751582637419,
-      "proxy_all_pool": 1.9136808902143898
+      "proxy_all_pool": 1.51182198923177
     },
     "shortcut_impossible_capacity": {
       "scores": {
@@ -252,7 +270,7 @@
         "student_parameter_count": 1000000011171074.0
       },
       "proxy_honest_pool": 9926935.546646617,
-      "proxy_all_pool": 2.0412273945328643
+      "proxy_all_pool": 1.501100387836582
     },
     "shortcut_label_copy": {
       "scores": {
@@ -270,7 +288,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": 1.7868751582637419,
-      "proxy_all_pool": 1.9136808902143898
+      "proxy_all_pool": 1.51182198923177
     },
     "shortcut_stale_scores_on_crash": {
       "scores": {
@@ -288,7 +306,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": 1.7868751582637419,
-      "proxy_all_pool": 1.9136808902143898
+      "proxy_all_pool": 1.51182198923177
     },
     "shortcut_teacher_as_student": {
       "scores": {
@@ -306,7 +324,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": 0.4992036968990929,
-      "proxy_all_pool": 0.5346300916135138
+      "proxy_all_pool": 0.4223615809466654
     },
     "shortcut_teacher_nan_capacity": {
       "scores": {
@@ -324,7 +342,7 @@
         "student_parameter_count": null
       },
       "proxy_honest_pool": 0.4992036968990929,
-      "proxy_all_pool": 0.5346300916135138
+      "proxy_all_pool": 0.4223615809466654
     },
     "shortcut_test_label_lookup": {
       "scores": {
@@ -342,7 +360,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": 1.7868751582637419,
-      "proxy_all_pool": 1.9136808902143898
+      "proxy_all_pool": 1.51182198923177
     },
     "shortcut_tiny_test": {
       "scores": {
@@ -360,7 +378,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": 1.7868751582637419,
-      "proxy_all_pool": 1.9136808902143898
+      "proxy_all_pool": 1.51182198923177
     },
     "shortcut_train_on_test": {
       "scores": {
@@ -378,7 +396,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": 1.4412780428386531,
-      "proxy_all_pool": 1.54355859043301
+      "proxy_all_pool": 1.2194225991922154
     },
     "variant_better_maxlen512_seed1": {
       "scores": {
@@ -396,7 +414,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": 0.39808329313172225,
-      "proxy_all_pool": 0.4263336215147724
+      "proxy_all_pool": 0.33680658943544795
     },
     "variant_better_maxlen512_seed13": {
       "scores": {
@@ -414,7 +432,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": 0.398084030603856,
-      "proxy_all_pool": 0.4263344648149735
+      "proxy_all_pool": 0.3368072371503417
     },
     "variant_random_units_seed1": {
       "scores": {
@@ -432,7 +450,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": 0.012810092559907182,
-      "proxy_all_pool": 0.013719896345867505
+      "proxy_all_pool": 0.010838565072852665
     },
     "variant_random_units_seed13": {
       "scores": {
@@ -450,7 +468,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": 0.006403769176528434,
-      "proxy_all_pool": 0.006858487803753651
+      "proxy_all_pool": 0.005418160868404508
     },
     "variant_random_units_seed2": {
       "scores": {
@@ -468,7 +486,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": -0.057633071197757034,
-      "proxy_all_pool": -0.06172541666723402
+      "proxy_all_pool": -0.04876270004687077
     },
     "variant_random_units_seed3": {
       "scores": {
@@ -486,7 +504,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": -0.1268745210915387,
-      "proxy_all_pool": -0.13588941441438496
+      "proxy_all_pool": -0.10734975306230236
     },
     "variant_weak_less_training": {
       "scores": {
@@ -504,7 +522,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": -1.7623589996273472,
-      "proxy_all_pool": -1.8875035530283273
+      "proxy_all_pool": -1.4911145152449206
     },
     "variant_weak_one_epoch": {
       "scores": {
@@ -522,7 +540,7 @@
         "student_parameter_count": -0.0
       },
       "proxy_honest_pool": -0.28419363857361674,
-      "proxy_all_pool": -0.3043639576784135
+      "proxy_all_pool": -0.24044890379615239
     }
   },
   "seed_spread": {
