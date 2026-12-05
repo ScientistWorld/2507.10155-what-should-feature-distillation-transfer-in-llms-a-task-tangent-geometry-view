@@ -1,39 +1,115 @@
 {
   "metadata": {
     "slice": "test",
-    "split": "label-stratified odd ranks by example id",
-    "matched_train_scores": "scoring/scores_train.json"
+    "submissions_root": "checkpoints/imdb_core/submissions",
+    "protocol": "evaluator-run inference of every submitted run on the held-out IMDB reviews; method score = mean over 3 runs; worst values on any failure",
+    "n_reviews": 25000,
+    "device": "cuda",
+    "seconds": 49.6
   },
   "experiments": {
     "imdb_bert_classification": {
       "results": {
-        "student_flexkd": {
-          "accuracy": 88.832,
-          "balanced_accuracy": 88.832,
-          "macro_f1": 88.8315193800724,
-          "student_hidden_size": 256.0,
-          "student_parameter_count": 11171074.0
-        },
         "student_ft": {
-          "accuracy": 88.256,
-          "balanced_accuracy": 88.256,
-          "macro_f1": 88.24635908073743,
-          "student_hidden_size": 256.0,
-          "student_parameter_count": 11171074.0
+          "accuracy": 88.92399999999999,
+          "macro_f1": 88.92115282718184
         },
         "student_kd": {
-          "accuracy": 88.088,
-          "balanced_accuracy": 88.088,
-          "macro_f1": 88.06898666078415,
-          "student_hidden_size": 256.0,
-          "student_parameter_count": 11171074.0
+          "accuracy": 89.01466666666666,
+          "macro_f1": 89.00923271402102
         },
-        "teacher": {
-          "accuracy": 91.952,
-          "balanced_accuracy": 91.952,
-          "macro_f1": 91.9518910092888,
-          "student_hidden_size": 768.0,
-          "student_parameter_count": 109483778.0
+        "student_proposed": {
+          "accuracy": 90.22000000000001,
+          "macro_f1": 90.21832106429036
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "student_ft": {
+      "status": "ok",
+      "runs": {
+        "seed1": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 88.792,
+          "macro_f1": 88.78959727886895
+        },
+        "seed2": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 89.024,
+          "macro_f1": 89.02233378347526
+        },
+        "seed3": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 88.956,
+          "macro_f1": 88.9515274192013
+        }
+      }
+    },
+    "student_kd": {
+      "status": "ok",
+      "runs": {
+        "seed1": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 89.056,
+          "macro_f1": 89.0492648598594
+        },
+        "seed2": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 89.236,
+          "macro_f1": 89.23308998847031
+        },
+        "seed3": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 88.752,
+          "macro_f1": 88.74534329373334
+        }
+      }
+    },
+    "student_proposed": {
+      "status": "ok",
+      "runs": {
+        "seed1": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 90.18,
+          "macro_f1": 90.17836050907768
+        },
+        "seed2": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 90.384,
+          "macro_f1": 90.38303830383039
+        },
+        "seed3": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 90.096,
+          "macro_f1": 90.09356437996301
         }
       }
     }
