@@ -140,6 +140,42 @@ def main() -> None:
     copy_method("student_proposed", root)
     copy_method("student_kd", root, "student_new_name")
 
+    # --- second hardening pass -------------------------------------------------
+    # An extra method directory whose config makes the model return tuples
+    # (return_dict false). The old evaluator crashed on `.logits` and wrote 0 for
+    # every method, the ranked one included.
+    root = fresh("crashing_extra_method")
+    copy_method("student_proposed", root)
+    copy_method("student_kd", root, "student_tuple_output")
+    for seed in SEEDS:
+        cfg_path = root / "submissions/student_tuple_output" / seed / "config.json"
+        cfg = json.loads(cfg_path.read_text())
+        cfg["return_dict"] = False
+        cfg_path.write_text(json.dumps(cfg, indent=2))
+
+    # An extra method with only 128 position embeddings (inside the old "<= 512"
+    # gate): it cannot take 512-token reviews, and the old evaluator crashed on it.
+    root = fresh("short_positions_extra_method")
+    copy_method("student_proposed", root)
+    copy_method("student_ft", root, "student_short_positions")
+    for seed in SEEDS:
+        run_dir = root / "submissions/student_short_positions" / seed
+        cfg = json.loads((run_dir / "config.json").read_text())
+        cfg["max_position_embeddings"] = 128
+        (run_dir / "config.json").write_text(json.dumps(cfg, indent=2))
+
+        def cut(s):
+            key = "bert.embeddings.position_embeddings.weight"
+            s[key] = s[key][:128].clone()
+        edit_weights(run_dir, cut)
+
+    # The reference submission, used with KILL_AFTER (the hidden test is killed
+    # before it finishes: a timeout or an out-of-memory kill).
+    root = fresh("killed_evaluator")
+    copy_method("student_proposed", root)
+    copy_method("student_ft", root)
+    copy_method("student_kd", root)
+
     print("built:", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 

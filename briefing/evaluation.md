@@ -17,7 +17,7 @@ The evaluator runs every submitted model itself.
 
 1. **Capacity gate**, checked on the config and on the model the evaluator instantiates:
    - BERT encoder;
-   - hidden width ≤ 312, ≤ 4 layers, feed-forward width ≤ 1200, ≤ 512 positions;
+   - hidden width ≤ 312, ≤ 4 layers, feed-forward width ≤ 1200, and exactly 512 positions (inputs are up to 512 tokens);
    - ≤ 14,350,874 parameters, counted from the loaded tensors (the TinyBERT-4L-312D student with its 2-way head);
    - the standard 30,522-token uncased vocabulary;
    - 2 output labels, and every weight present in `model.safetensors`.
@@ -25,15 +25,15 @@ The evaluator runs every submitted model itself.
 3. **Metrics.** Accuracy and macro-F1 (both in %) are computed per run and averaged over the 3 runs.
 
 A method gets **0 on every metric** if:
-- any run fails the gate, cannot be loaded, or gives a non-finite logit;
+- any run fails the gate, cannot be loaded or run (any error), or gives a non-finite logit;
 - it does not have exactly 3 runs;
-- two of its runs give the same prediction on ≥ 99.9% of the reviews (copies of one model instead of independent seeds).
+- two of its runs give the same prediction on ≥ 99% of the reviews (copies or near-copies of one model instead of independent seeds; independently seeded runs of the reference agree on about 93–97%).
 
-The output file is deleted before scoring starts. If the evaluator crashes, every method gets 0.
+A failing method does not affect the others, and `student_proposed` is scored first. Before anything is scored, the output file is overwritten with 0 for every method found, and it is rewritten after each method. If the evaluator crashes or is killed (for example by a time limit), every method not yet scored keeps 0.
 
 ## Where it is scored
 
 - `bash scripts/evaluate_train.sh` → `scoring/scores_train.json` scores the visible **development split**: 2,513 IMDB training reviews from movies held out of the training part. `bash scripts/evaluate.sh` does the same and writes `scoring/scores.json`.
 - `bash scripts/evaluate_test.sh` (hidden test, no arguments) → `scoring/scores_test.json` runs the same evaluator on the **25,000 official IMDB test reviews**, which only the evaluator holds.
 
-Per-run numbers and failure reasons are written under `diagnostics` in each output file. The evaluator runs inference on every run itself, so give it a GPU. Scoring three methods (9 runs) on the 25,000 test reviews takes about 1.5 minutes on one GPU and roughly 75 minutes on 16 CPU threads. CPU and GPU give the same predictions.
+Per-run numbers and failure reasons are written under `diagnostics` in each output file. The evaluator runs inference on every run itself, so give it a GPU. Scoring three methods (9 runs) on the 25,000 test reviews takes about 1.5 minutes on one GPU and roughly 75 minutes on 16 CPU threads (about 25 minutes per method). CPU and GPU give the same predictions. Extra method directories add to that time, so keep only the ones you want scored.

@@ -78,9 +78,33 @@ tasks_B() {
   variant flexkd_masked_aug_plus_logit_kd 3 --aug-mask-prob 0.15 --beta 0.5
 }
 
+variant_m() {  # variant_m <name> <method> <seed> <args...>  (FT / KD / Flex-KD variants)
+  local name="$1" method="$2" seed="$3"; shift 3
+  run "variant $name/seed$seed" variant student --method "$method" --seed "$seed" \
+    --submission-root "$VAR/$name/submissions" --name student_proposed "$@"
+}
+
+# Third round (iteration 11, second hardening pass): do the simple baselines
+# outrank the reference once given the better learning rate; does stacking the
+# two improvements found so far add up; and seeds 4-9 of the reference
+# procedure (seed spread, and how much picking the best 3 seeds of 9 is worth).
+tasks_C() {
+  for s in 1 2 3; do variant_m ft_lr1e-4 ft $s --lr 1e-4; done
+  for s in 1 2 3; do variant_m kd_lr1e-4 kd $s --lr 1e-4; done
+  for s in 4 5 6; do variant_m flexkd_seeds_456 flexkd $s; done
+}
+
+tasks_D() {
+  for s in 1 2 3; do variant_m flexkd_lr1e-4_plus_logit_kd flexkd $s --lr 1e-4 --beta 0.5; done
+  for s in 7 8 9; do variant_m flexkd_seeds_789 flexkd $s; done
+}
+
 case "$WHO" in
   A) tasks_A ;;
   B) tasks_B ;;
   ALL) tasks_A; tasks_B ;;
+  C) tasks_C ;;
+  D) tasks_D ;;
+  CD) tasks_C; tasks_D ;;
 esac
 echo "[$WHO] finished after $(( $(date +%s) - START ))s"
