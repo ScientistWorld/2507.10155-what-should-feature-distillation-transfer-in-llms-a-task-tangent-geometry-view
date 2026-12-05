@@ -36,4 +36,4 @@ The output file is deleted before scoring starts. If the evaluator crashes, ever
 - `bash scripts/evaluate_train.sh` → `scoring/scores_train.json` scores the visible **development split**: 2,513 IMDB training reviews from movies held out of the training part. `bash scripts/evaluate.sh` does the same and writes `scoring/scores.json`.
 - `bash scripts/evaluate_test.sh` (hidden test, no arguments) → `scoring/scores_test.json` runs the same evaluator on the **25,000 official IMDB test reviews**, which only the evaluator holds.
 
-Per-run numbers and failure reasons are written under `diagnostics` in each output file. The evaluator runs inference on every run, so give it a GPU: it takes a few minutes on one GPU and much longer on CPU.
+Per-run numbers and failure reasons are written under `diagnostics` in each output file. The evaluator runs inference on every run itself, so give it a GPU. Scoring three methods (9 runs) on the 25,000 test reviews takes about 1.5 minutes on one GPU and roughly 75 minutes on 16 CPU threads. CPU and GPU give the same predictions.

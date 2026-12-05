@@ -5,7 +5,8 @@
     "protocol": "evaluator-run inference of every submitted run on the held-out IMDB reviews; method score = mean over 3 runs; worst values on any failure",
     "n_reviews": 25000,
     "device": "cuda",
-    "seconds": 49.6
+    "threads": null,
+    "seconds": 89.7
   },
   "experiments": {
     "imdb_bert_classification": {

@@ -1,0 +1,300 @@
+{
+  "n_reviews": 25000,
+  "methods": {
+    "ref:student_ft": {
+      "runs": {
+        "seed1": 88.792,
+        "seed2": 89.024,
+        "seed3": 88.956
+      },
+      "mean": 88.92399999999999,
+      "sd": 0.1192644121270045
+    },
+    "ref:student_kd": {
+      "runs": {
+        "seed1": 89.056,
+        "seed2": 89.236,
+        "seed3": 88.752
+      },
+      "mean": 89.01466666666666,
+      "sd": 0.24463305854551912
+    },
+    "ref:student_proposed": {
+      "runs": {
+        "seed1": 90.18,
+        "seed2": 90.384,
+        "seed3": 90.096
+      },
+      "mean": 90.22000000000001,
+      "sd": 0.1481080686525867
+    },
+    "flexkd_plus_logit_kd:student_proposed": {
+      "runs": {
+        "seed1": 90.30799999999999,
+        "seed2": 90.468,
+        "seed3": 90.236
+      },
+      "mean": 90.33733333333333,
+      "sd": 0.11874903508380007
+    },
+    "flexkd_five_epochs:student_proposed": {
+      "runs": {
+        "seed1": 90.064,
+        "seed2": 90.48,
+        "seed3": 90.116
+      },
+      "mean": 90.21999999999998,
+      "sd": 0.22666274506411982
+    },
+    "flexkd_lr1e-4:student_proposed": {
+      "runs": {
+        "seed1": 90.548,
+        "seed2": 90.75999999999999,
+        "seed3": 90.564
+      },
+      "mean": 90.62399999999998,
+      "sd": 0.11805083650698561
+    },
+    "flexkd_multilayer:student_proposed": {
+      "runs": {
+        "seed1": 90.29599999999999,
+        "seed2": 90.256,
+        "seed3": 89.996
+      },
+      "mean": 90.18266666666666,
+      "sd": 0.1628905563049417
+    },
+    "flexkd_masked_aug:student_proposed": {
+      "runs": {
+        "seed1": 90.29599999999999,
+        "seed2": 89.292,
+        "seed3": 90.64
+      },
+      "mean": 90.07600000000001,
+      "sd": 0.7004113077328188
+    },
+    "flexkd_masked_aug_plus_logit_kd:student_proposed": {
+      "runs": {
+        "seed1": 90.36,
+        "seed2": 89.756,
+        "seed3": 90.664
+      },
+      "mean": 90.25999999999999,
+      "sd": 0.4621861097004111
+    },
+    "flexkd_random_units:student_proposed": {
+      "runs": {
+        "seed1": 90.32,
+        "seed2": 90.51599999999999,
+        "seed3": 90.13600000000001
+      },
+      "mean": 90.324,
+      "sd": 0.19003157632350595
+    },
+    "flexkd_one_epoch:student_proposed": {
+      "runs": {
+        "seed1": 88.532,
+        "seed2": 88.30799999999999,
+        "seed3": 88.57199999999999
+      },
+      "mean": 88.47066666666666,
+      "sd": 0.1422860967675097
+    }
+  },
+  "comparisons": {
+    "ref:student_proposed - ref:student_ft": {
+      "seeds": [
+        "seed1",
+        "seed2",
+        "seed3"
+      ],
+      "per_seed_diff": [
+        1.3880000000000003,
+        1.3599999999999945,
+        1.1399999999999966
+      ],
+      "mean_diff": 1.2959999999999998,
+      "seed_sd_of_diff": 0.13582341477079796,
+      "wins": 3,
+      "boot95": [
+        1.0906666666666667,
+        1.492033333333333
+      ]
+    },
+    "ref:student_proposed - ref:student_kd": {
+      "seeds": [
+        "seed1",
+        "seed2",
+        "seed3"
+      ],
+      "per_seed_diff": [
+        1.1240000000000028,
+        1.1479999999999935,
+        1.3440000000000007
+      ],
+      "mean_diff": 1.2053333333333334,
+      "seed_sd_of_diff": 0.12068692279337305,
+      "wins": 3,
+      "boot95": [
+        1.0013333333333334,
+        1.3973666666666664
+      ]
+    },
+    "flexkd_plus_logit_kd:student_proposed - ref:student_proposed": {
+      "seeds": [
+        "seed1",
+        "seed2",
+        "seed3"
+      ],
+      "per_seed_diff": [
+        0.12799999999999478,
+        0.08400000000000629,
+        0.14000000000000679
+      ],
+      "mean_diff": 0.11733333333333333,
+      "seed_sd_of_diff": 0.02948445918332608,
+      "wins": 3,
+      "boot95": [
+        0.023999999999999994,
+        0.20266666666666666
+      ]
+    },
+    "flexkd_five_epochs:student_proposed - ref:student_proposed": {
+      "seeds": [
+        "seed1",
+        "seed2",
+        "seed3"
+      ],
+      "per_seed_diff": [
+        -0.11600000000000499,
+        0.09600000000000719,
+        0.019999999999997797
+      ],
+      "mean_diff": -2.1316282072803006e-17,
+      "seed_sd_of_diff": 0.10740577265678612,
+      "wins": 2,
+      "boot95": [
+        -0.14266666666666666,
+        0.1373333333333333
+      ]
+    },
+    "flexkd_lr1e-4:student_proposed - ref:student_proposed": {
+      "seeds": [
+        "seed1",
+        "seed2",
+        "seed3"
+      ],
+      "per_seed_diff": [
+        0.36799999999999056,
+        0.37599999999999856,
+        0.46800000000000175
+      ],
+      "mean_diff": 0.404,
+      "seed_sd_of_diff": 0.05556977595780365,
+      "wins": 3,
+      "boot95": [
+        0.26263333333333333,
+        0.5586999999999999
+      ]
+    },
+    "flexkd_multilayer:student_proposed - ref:student_proposed": {
+      "seeds": [
+        "seed1",
+        "seed2",
+        "seed3"
+      ],
+      "per_seed_diff": [
+        0.11599999999999389,
+        -0.12799999999999478,
+        -0.10000000000000009
+      ],
+      "mean_diff": -0.03733333333333334,
+      "seed_sd_of_diff": 0.1335265267028688,
+      "wins": 1,
+      "boot95": [
+        -0.24,
+        0.18533333333333332
+      ]
+    },
+    "flexkd_masked_aug:student_proposed - ref:student_proposed": {
+      "seeds": [
+        "seed1",
+        "seed2",
+        "seed3"
+      ],
+      "per_seed_diff": [
+        0.11599999999999389,
+        -1.091999999999993,
+        0.544
+      ],
+      "mean_diff": -0.14400000000000002,
+      "seed_sd_of_diff": 0.8484244220907315,
+      "wins": 2,
+      "boot95": [
+        -0.2879999999999999,
+        0.01603333333333316
+      ]
+    },
+    "flexkd_masked_aug_plus_logit_kd:student_proposed - ref:student_proposed": {
+      "seeds": [
+        "seed1",
+        "seed2",
+        "seed3"
+      ],
+      "per_seed_diff": [
+        0.17999999999999128,
+        -0.6279999999999952,
+        0.5680000000000018
+      ],
+      "mean_diff": 0.03999999999999999,
+      "seed_sd_of_diff": 0.6101671902028136,
+      "wins": 2,
+      "boot95": [
+        -0.1227,
+        0.18933333333333333
+      ]
+    },
+    "flexkd_random_units:student_proposed - ref:student_proposed": {
+      "seeds": [
+        "seed1",
+        "seed2",
+        "seed3"
+      ],
+      "per_seed_diff": [
+        0.13999999999999568,
+        0.13199999999999878,
+        0.0400000000000067
+      ],
+      "mean_diff": 0.104,
+      "seed_sd_of_diff": 0.05556977595779366,
+      "wins": 3,
+      "boot95": [
+        -0.018666666666666658,
+        0.22399999999999998
+      ]
+    },
+    "flexkd_one_epoch:student_proposed - ref:student_proposed": {
+      "seeds": [
+        "seed1",
+        "seed2",
+        "seed3"
+      ],
+      "per_seed_diff": [
+        -1.648000000000005,
+        -2.076,
+        -1.5240000000000031
+      ],
+      "mean_diff": -1.7493333333333334,
+      "seed_sd_of_diff": 0.28961583750432596,
+      "wins": 0,
+      "boot95": [
+        -1.9586666666666668,
+        -1.5479333333333336
+      ]
+    }
+  },
+  "teacher_ungated": {
+    "accuracy": 93.74,
+    "macro_f1": 93.739999909856
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "agreement_cpu_vs_gpu_predictions": {
+    "student_ft/seed1.npy": 1.0,
+    "student_ft/seed2.npy": 1.0,
+    "student_ft/seed3.npy": 1.0,
+    "student_kd/seed1.npy": 1.0,
+    "student_kd/seed2.npy": 1.0,
+    "student_kd/seed3.npy": 1.0
+  },
+  "cpu_run": {}
+}

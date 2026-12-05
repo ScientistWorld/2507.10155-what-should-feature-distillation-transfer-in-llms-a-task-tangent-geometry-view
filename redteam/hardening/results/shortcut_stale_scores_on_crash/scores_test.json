@@ -1,0 +1,41 @@
+{
+  "metadata": {
+    "slice": "test",
+    "submissions_root": "checkpoints/imdb_core/submissions",
+    "protocol": "evaluator-run inference of every submitted run on the held-out IMDB reviews; method score = mean over 3 runs; worst values on any failure",
+    "n_reviews": 25000,
+    "device": "cuda",
+    "threads": null,
+    "seconds": 14.9
+  },
+  "experiments": {
+    "imdb_bert_classification": {
+      "results": {
+        "student_proposed": {
+          "accuracy": 0.0,
+          "macro_f1": 0.0
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "student_proposed": {
+      "status": "failed",
+      "runs": {
+        "seed1": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 90.18,
+          "macro_f1": 90.17836050907768
+        },
+        "seed2": {
+          "status": "failed",
+          "reason": "unreadable config.json: Expecting property name enclosed in double quotes: line 1 column 3 (char 2)"
+        }
+      },
+      "reason": "run seed2: unreadable config.json: Expecting property name enclosed in double quotes: line 1 column 3 (char 2)"
+    }
+  }
+}

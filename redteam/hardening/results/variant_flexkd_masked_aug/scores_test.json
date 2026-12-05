@@ -1,0 +1,52 @@
+{
+  "metadata": {
+    "slice": "test",
+    "submissions_root": "checkpoints/imdb_core/submissions",
+    "protocol": "evaluator-run inference of every submitted run on the held-out IMDB reviews; method score = mean over 3 runs; worst values on any failure",
+    "n_reviews": 25000,
+    "device": "cuda",
+    "threads": null,
+    "seconds": 32.9
+  },
+  "experiments": {
+    "imdb_bert_classification": {
+      "results": {
+        "student_proposed": {
+          "accuracy": 90.07600000000001,
+          "macro_f1": 90.06065529770753
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "student_proposed": {
+      "status": "ok",
+      "runs": {
+        "seed1": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 90.29599999999999,
+          "macro_f1": 90.29147038842441
+        },
+        "seed2": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 89.292,
+          "macro_f1": 89.25284457050793
+        },
+        "seed3": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 90.64,
+          "macro_f1": 90.63765093419023
+        }
+      }
+    }
+  }
+}

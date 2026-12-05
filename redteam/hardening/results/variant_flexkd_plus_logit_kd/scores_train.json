@@ -1,0 +1,52 @@
+{
+  "metadata": {
+    "slice": "train",
+    "submissions_root": "checkpoints/variants/flexkd_plus_logit_kd/submissions",
+    "protocol": "evaluator-run inference of every submitted run on the fixed IMDB development reviews; method score = mean over 3 runs; worst values on any failure",
+    "n_reviews": 2513,
+    "device": "cuda",
+    "threads": null,
+    "seconds": 8.5
+  },
+  "experiments": {
+    "imdb_bert_classification": {
+      "results": {
+        "student_proposed": {
+          "accuracy": 89.58747844541716,
+          "macro_f1": 89.57774388821359
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "student_proposed": {
+      "status": "ok",
+      "runs": {
+        "seed1": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 89.13649025069638,
+          "macro_f1": 89.11712735525583
+        },
+        "seed2": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 89.93235177079188,
+          "macro_f1": 89.9236143501752
+        },
+        "seed3": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 89.69359331476323,
+          "macro_f1": 89.69248995920971
+        }
+      }
+    }
+  }
+}
