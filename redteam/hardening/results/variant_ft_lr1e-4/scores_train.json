@@ -1,0 +1,54 @@
+{
+  "metadata": {
+    "slice": "train",
+    "submissions_root": "checkpoints/variants/ft_lr1e-4/submissions",
+    "protocol": "evaluator-run inference of every submitted run on the fixed IMDB development reviews; method score = mean over 3 runs; worst values on any failure",
+    "complete": true,
+    "n_reviews": 2513,
+    "device": "cuda",
+    "threads": null,
+    "seconds": 7.8
+  },
+  "experiments": {
+    "imdb_bert_classification": {
+      "results": {
+        "student_proposed": {
+          "accuracy": 86.72237697307337,
+          "macro_f1": 86.71629767961106
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "student_proposed": {
+      "status": "ok",
+      "runs": {
+        "seed1": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 86.8682849184242,
+          "macro_f1": 86.86698516947541
+        },
+        "seed2": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 86.58973338639076,
+          "macro_f1": 86.57326880620855
+        },
+        "seed3": {
+          "status": "ok",
+          "parameters": 14350874,
+          "hidden_size": 312,
+          "layers": 4,
+          "accuracy": 86.70911261440509,
+          "macro_f1": 86.70863906314925
+        }
+      },
+      "max_pairwise_agreement": 0.9228014325507362
+    }
+  }
+}

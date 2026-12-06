@@ -3,10 +3,11 @@
     "slice": "test",
     "submissions_root": "checkpoints/imdb_core/submissions",
     "protocol": "evaluator-run inference of every submitted run on the held-out IMDB reviews; method score = mean over 3 runs; worst values on any failure",
+    "complete": true,
     "n_reviews": 25000,
     "device": "cuda",
     "threads": null,
-    "seconds": 32.5
+    "seconds": 32.7
   },
   "experiments": {
     "imdb_bert_classification": {
@@ -46,7 +47,8 @@
           "accuracy": 90.116,
           "macro_f1": 90.11530916291127
         }
-      }
+      },
+      "max_pairwise_agreement": 0.96216
     }
   }
 }

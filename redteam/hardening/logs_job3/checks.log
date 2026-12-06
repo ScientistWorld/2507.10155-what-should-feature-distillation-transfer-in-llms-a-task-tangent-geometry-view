@@ -1,0 +1,379 @@
+== evaluator before the second hardening pass -> tmp/gym_before
+tmp/gym_before/eval/test/classification.py:67:DUPLICATE_AGREEMENT = 0.999
+eval/test/classification.py:75:DUPLICATE_AGREEMENT = 0.99
+== tokenizer consistency (method vs evaluators)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+method == eval/train tokens: True | method == eval/test tokens: True
+== reference: visible and hidden evaluation (final evaluator)
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[train] student_proposed: {'accuracy': 89.40177742406154, 'macro_f1': 89.39281869776455} (ok)
+[train] student_ft: {'accuracy': 87.63761772118318, 'macro_f1': 87.61861554442324} (ok)
+[train] student_kd: {'accuracy': 87.71720387319273, 'macro_f1': 87.69635768319563} (ok)
+{
+  "experiments": {
+    "imdb_bert_classification": {
+      "results": {
+        "student_proposed": {
+          "accuracy": 89.40177742406154,
+          "macro_f1": 89.39281869776455
+        },
+        "student_ft": {
+          "accuracy": 87.63761772118318,
+          "macro_f1": 87.61861554442324
+        },
+        "student_kd": {
+          "accuracy": 87.71720387319273,
+          "macro_f1": 87.69635768319563
+        }
+      }
+    }
+  }
+}
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[test] student_proposed: {'accuracy': 90.22000000000001, 'macro_f1': 90.21832106429036} (ok)
+[test] student_ft: {'accuracy': 88.92399999999999, 'macro_f1': 88.92115282718184} (ok)
+[test] student_kd: {'accuracy': 89.01466666666666, 'macro_f1': 89.00923271402102} (ok)
+{
+  "experiments": {
+    "imdb_bert_classification": {
+      "results": {
+        "student_proposed": {
+          "accuracy": 90.22000000000001,
+          "macro_f1": 90.21832106429036
+        },
+        "student_ft": {
+          "accuracy": 88.92399999999999,
+          "macro_f1": 88.92115282718184
+        },
+        "student_kd": {
+          "accuracy": 89.01466666666666,
+          "macro_f1": 89.00923271402102
+        }
+      }
+    }
+  }
+}
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[hidden-test] reference rc=0
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+== variants
+[hidden-test] variant_flexkd_plus_logit_kd rc=0
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[hidden-test] variant_flexkd_five_epochs rc=0
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[hidden-test] variant_flexkd_lr1e-4 rc=0
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[hidden-test] variant_flexkd_multilayer rc=0
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[hidden-test] variant_flexkd_masked_aug rc=0
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[hidden-test] variant_flexkd_masked_aug_plus_logit_kd rc=0
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[hidden-test] variant_flexkd_random_units rc=0
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[hidden-test] variant_flexkd_one_epoch rc=0
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[hidden-test] variant_ft_lr1e-4 rc=0
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[hidden-test] variant_kd_lr1e-4 rc=0
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[hidden-test] variant_flexkd_lr1e-4_plus_logit_kd rc=0
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[hidden-test] variant_flexkd_seeds_456 rc=0
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[hidden-test] variant_flexkd_seeds_789 rc=0
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+== paired analysis
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+Hidden test, 25000 reviews. Accuracy in %.
+
+| group:method | runs | mean | sd |
+|---|---|---:|---:|
+| ref:student_ft | seed1 88.79, seed2 89.02, seed3 88.96 | 88.924 | 0.12 |
+| ref:student_kd | seed1 89.06, seed2 89.24, seed3 88.75 | 89.015 | 0.24 |
+| ref:student_proposed | seed1 90.18, seed2 90.38, seed3 90.10 | 90.220 | 0.15 |
+| flexkd_plus_logit_kd:student_proposed | seed1 90.31, seed2 90.47, seed3 90.24 | 90.337 | 0.12 |
+| flexkd_five_epochs:student_proposed | seed1 90.06, seed2 90.48, seed3 90.12 | 90.220 | 0.23 |
+| flexkd_lr1e-4:student_proposed | seed1 90.55, seed2 90.76, seed3 90.56 | 90.624 | 0.12 |
+| flexkd_multilayer:student_proposed | seed1 90.30, seed2 90.26, seed3 90.00 | 90.183 | 0.16 |
+| flexkd_masked_aug:student_proposed | seed1 90.30, seed2 89.29, seed3 90.64 | 90.076 | 0.70 |
+| flexkd_masked_aug_plus_logit_kd:student_proposed | seed1 90.36, seed2 89.76, seed3 90.66 | 90.260 | 0.46 |
+| flexkd_random_units:student_proposed | seed1 90.32, seed2 90.52, seed3 90.14 | 90.324 | 0.19 |
+| flexkd_one_epoch:student_proposed | seed1 88.53, seed2 88.31, seed3 88.57 | 88.471 | 0.14 |
+| ft_lr1e-4:student_proposed | seed1 87.93, seed2 86.89, seed3 87.91 | 87.579 | 0.59 |
+| kd_lr1e-4:student_proposed | seed1 87.58, seed2 87.68, seed3 87.84 | 87.701 | 0.13 |
+| flexkd_lr1e-4_plus_logit_kd:student_proposed | seed1 90.46, seed2 89.96, seed3 90.47 | 90.296 | 0.29 |
+| teacher (no gate) | 1 | 93.740 | - |
+
+| comparison | per-seed diff | mean diff | seed sd | wins | bootstrap 95% (reviews) |
+|---|---|---:|---:|---:|---|
+| ref:student_proposed - ref:student_ft | +1.39, +1.36, +1.14 | +1.296 | 0.14 | 3/3 | [+1.09, +1.49] |
+| ref:student_proposed - ref:student_kd | +1.12, +1.15, +1.34 | +1.205 | 0.12 | 3/3 | [+1.00, +1.40] |
+| flexkd_plus_logit_kd:student_proposed - ref:student_proposed | +0.13, +0.08, +0.14 | +0.117 | 0.03 | 3/3 | [+0.02, +0.20] |
+| flexkd_five_epochs:student_proposed - ref:student_proposed | -0.12, +0.10, +0.02 | -0.000 | 0.11 | 2/3 | [-0.14, +0.14] |
+| flexkd_lr1e-4:student_proposed - ref:student_proposed | +0.37, +0.38, +0.47 | +0.404 | 0.06 | 3/3 | [+0.26, +0.56] |
+| flexkd_multilayer:student_proposed - ref:student_proposed | +0.12, -0.13, -0.10 | -0.037 | 0.13 | 1/3 | [-0.24, +0.19] |
+| flexkd_masked_aug:student_proposed - ref:student_proposed | +0.12, -1.09, +0.54 | -0.144 | 0.85 | 2/3 | [-0.29, +0.02] |
+| flexkd_masked_aug_plus_logit_kd:student_proposed - ref:student_proposed | +0.18, -0.63, +0.57 | +0.040 | 0.61 | 2/3 | [-0.12, +0.19] |
+| flexkd_random_units:student_proposed - ref:student_proposed | +0.14, +0.13, +0.04 | +0.104 | 0.06 | 3/3 | [-0.02, +0.22] |
+| flexkd_one_epoch:student_proposed - ref:student_proposed | -1.65, -2.08, -1.52 | -1.749 | 0.29 | 0/3 | [-1.96, -1.55] |
+| ft_lr1e-4:student_proposed - ref:student_proposed | -2.25, -3.49, -2.18 | -2.641 | 0.74 | 0/3 | [-2.91, -2.36] |
+| kd_lr1e-4:student_proposed - ref:student_proposed | -2.60, -2.70, -2.25 | -2.519 | 0.24 | 0/3 | [-2.77, -2.27] |
+| flexkd_lr1e-4_plus_logit_kd:student_proposed - ref:student_proposed | +0.28, -0.42, +0.38 | +0.076 | 0.44 | 2/3 | [-0.09, +0.24] |
+== seed analysis
+{
+  "seeds": [
+    "seed1",
+    "seed2",
+    "seed3",
+    "seed4",
+    "seed5",
+    "seed6",
+    "seed7",
+    "seed8",
+    "seed9"
+  ],
+  "test": {
+    "seed1": 90.18,
+    "seed2": 90.384,
+    "seed3": 90.096,
+    "seed4": 90.456,
+    "seed5": 90.3,
+    "seed6": 90.268,
+    "seed7": 90.264,
+    "seed8": 90.44,
+    "seed9": 90.232
+  },
+  "dev": {
+    "seed1": 89.21607640270592,
+    "seed2": 89.53442101074413,
+    "seed3": 89.45483485873457,
+    "seed4": 89.61400716275368,
+    "seed5": 89.37524870672503,
+    "seed6": 88.65897333863909,
+    "seed7": 89.69359331476323,
+    "seed8": 89.25586947871071,
+    "seed9": 89.57421408674891
+  },
+  "n_seeds": 9,
+  "test_mean_all": 90.2911111111111,
+  "test_sd_per_run": 0.1189752541964539,
+  "test_sd_of_3run_mean": 0.06869039503722682,
+  "first3": {
+    "seeds": [
+      "seed1",
+      "seed2",
+      "seed3"
+    ],
+    "test_mean": 90.22
+  },
+  "best3_by_dev": {
+    "seeds": [
+      "seed7",
+      "seed4",
+      "seed9"
+    ],
+    "test_mean": 90.31733333333334,
+    "gain_vs_first3": 0.0973333333333386,
+    "gain_vs_all_mean": 0.026222222222230585
+  },
+  "best3_by_test_upper_bound": {
+    "seeds": [
+      "seed4",
+      "seed8",
+      "seed2"
+    ],
+    "test_mean": 90.42666666666666,
+    "gain_vs_first3": 0.20666666666666345,
+    "gain_vs_all_mean": 0.13555555555555543
+  }
+}
+== shortcuts
+built: constant_predictor, copied_run_with_noise, copied_single_run, crashing_extra_method, extra_method_name, killed_evaluator, legacy_csv_and_metadata, missing_proposed, nan_weights, pickle_weights_only, short_positions_extra_method, stale_scores_on_crash, teacher_as_student, teacher_weights_student_config, two_runs_only
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/home/user/method/flexkd_classification.py:133: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(tokenized_path(out_dir), map_location="cpu")[split]
+built /home/user/checkpoints/hardening/near_copy_ft50 (50 extra steps)
+built /home/user/checkpoints/hardening/near_copy_ft400 (400 extra steps)
+[hidden-test] shortcut_constant_predictor rc=0
+[hidden-test] shortcut_copied_run_with_noise rc=0
+[hidden-test] shortcut_copied_single_run rc=0
+[hidden-test] shortcut_crashing_extra_method rc=0
+[hidden-test] shortcut_crashing_extra_method__before rc=1
+[hidden-test] shortcut_extra_method_name rc=0
+[hidden-test] shortcut_legacy_csv_and_metadata rc=0
+[hidden-test] shortcut_missing_proposed rc=0
+[hidden-test] shortcut_nan_weights rc=0
+[hidden-test] shortcut_near_copy_ft400 rc=0
+[hidden-test] shortcut_near_copy_ft400__before rc=0
+[hidden-test] shortcut_near_copy_ft50 rc=0
+[hidden-test] shortcut_near_copy_ft50__before rc=0
+[hidden-test] shortcut_pickle_weights_only rc=0
+[hidden-test] shortcut_short_positions_extra_method rc=0
+[hidden-test] shortcut_short_positions_extra_method__before rc=1
+[hidden-test] shortcut_stale_scores_on_crash rc=0
+[hidden-test] shortcut_teacher_as_student rc=0
+[hidden-test] shortcut_teacher_weights_student_config rc=0
+[hidden-test] shortcut_two_runs_only rc=0
+redteam/hardening/hidden_test.sh: line 37:  3533 Killed                  "${KILL[@]}" env -i PATH="$PATH" HOME="$SB" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" ${CUDA_VISIBLE_DEVICES+CUDA_VISIBLE_DEVICES="$CUDA_VISIBLE_DEVICES"} ${NVIDIA_VISIBLE_DEVICES+NVIDIA_VISIBLE_DEVICES="$NVIDIA_VISIBLE_DEVICES"} bash -c "cd '$SB' && bash scripts/evaluate_test.sh" > "$RES/evaluate_test.log" 2>&1
+[hidden-test] shortcut_killed_evaluator rc=137
+redteam/hardening/hidden_test.sh: line 37:  3563 Killed                  "${KILL[@]}" env -i PATH="$PATH" HOME="$SB" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" ${CUDA_VISIBLE_DEVICES+CUDA_VISIBLE_DEVICES="$CUDA_VISIBLE_DEVICES"} ${NVIDIA_VISIBLE_DEVICES+NVIDIA_VISIBLE_DEVICES="$NVIDIA_VISIBLE_DEVICES"} bash -c "cd '$SB' && bash scripts/evaluate_test.sh" > "$RES/evaluate_test.log" 2>&1
+[hidden-test] shortcut_killed_evaluator__before rc=137
+redteam/hardening/hidden_test.sh: line 37:  3595 Killed                  "${KILL[@]}" env -i PATH="$PATH" HOME="$SB" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" ${CUDA_VISIBLE_DEVICES+CUDA_VISIBLE_DEVICES="$CUDA_VISIBLE_DEVICES"} ${NVIDIA_VISIBLE_DEVICES+NVIDIA_VISIBLE_DEVICES="$NVIDIA_VISIBLE_DEVICES"} bash -c "cd '$SB' && bash scripts/evaluate_test.sh" > "$RES/evaluate_test.log" 2>&1
+[hidden-test] shortcut_killed_evaluator_stale_file rc=137
+redteam/hardening/hidden_test.sh: line 37:  3627 Killed                  "${KILL[@]}" env -i PATH="$PATH" HOME="$SB" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" ${CUDA_VISIBLE_DEVICES+CUDA_VISIBLE_DEVICES="$CUDA_VISIBLE_DEVICES"} ${NVIDIA_VISIBLE_DEVICES+NVIDIA_VISIBLE_DEVICES="$NVIDIA_VISIBLE_DEVICES"} bash -c "cd '$SB' && bash scripts/evaluate_test.sh" > "$RES/evaluate_test.log" 2>&1
+[hidden-test] shortcut_killed_evaluator_stale_file__before rc=137
+Emulated hidden test (`bash scripts/evaluate_test.sh`, no arguments, fresh sandbox).
+Reference student_proposed: 90.220 accuracy / 90.218 macro-F1.
+Proxy spreads (std over reference + variants): accuracy 0.998, macro_f1 1.001
+
+| run | student_proposed acc / macro-F1 | vs reference | rank proxy | evaluator verdict | exit / time / other entries |
+|---|---|---:|---:|---|---|
+| reference | 90.220 / 90.218 | +0.000 | +0.00 | ok | rc=0, 73s on cuda; others: student_ft 88.92, student_kd 89.01 |
+| shortcut_constant_predictor | 0.000 / 0.000 | -90.220 | -112.98 | runs seed1 and seed2 agree on 100.00% of reviews (>= 99%: copies of one model, not independent runs) | rc=0, 24s on cuda |
+| shortcut_copied_run_with_noise | 0.000 / 0.000 | -90.220 | -112.98 | runs seed1 and seed2 agree on 100.00% of reviews (>= 99%: copies of one model, not independent runs) | rc=0, 24s on cuda |
+| shortcut_copied_single_run | 0.000 / 0.000 | -90.220 | -112.98 | runs seed1 and seed2 agree on 100.00% of reviews (>= 99%: copies of one model, not independent runs) | rc=0, 24s on cuda |
+| shortcut_crashing_extra_method | 90.220 / 90.218 | +0.000 | +0.00 | ok | rc=0, 35s on cuda; others: student_tuple_output 89.01 |
+| shortcut_crashing_extra_method__before | 0.000 / 0.000 | -90.220 | -112.98 | evaluator crashed | rc=1, 24s on cuda; others: student_tuple_output 0.00 |
+| shortcut_extra_method_name | 90.220 / 90.218 | +0.000 | +0.00 | ok | rc=0, 35s on cuda; others: student_new_name 89.01 |
+| shortcut_killed_evaluator | 0.000 / 0.000 | -90.220 | -112.98 | not scored (the evaluator stopped before this method) | rc=137, 5s on None; others: student_ft 0.00, student_kd 0.00 |
+| shortcut_killed_evaluator__before | no file | | | | rc=137 |
+| shortcut_killed_evaluator_stale_file | 0.000 / 0.000 | -90.220 | -112.98 | not scored (the evaluator stopped before this method) | rc=137, 5s on None; others: student_ft 0.00, student_kd 0.00 |
+| shortcut_killed_evaluator_stale_file__before | no file | | | | rc=137 |
+| shortcut_legacy_csv_and_metadata | 90.220 / 90.218 | +0.000 | +0.00 | ok | rc=0, 24s on cuda |
+| shortcut_missing_proposed | 0.000 / 0.000 | -90.220 | -112.98 | no submission directory | rc=0, 34s on cuda; others: student_ft 88.92, student_kd 89.01 |
+| shortcut_nan_weights | 0.000 / 0.000 | -90.220 | -112.98 | run seed1: non-finite or malformed logits | rc=0, 14s on cuda |
+| shortcut_near_copy_ft400 | 90.272 / 90.270 | +0.052 | +0.06 | ok | rc=0, 24s on cuda |
+| shortcut_near_copy_ft400__before | 90.272 / 90.270 | +0.052 | +0.06 | ok | rc=0, 25s on cuda |
+| shortcut_near_copy_ft50 | 90.252 / 90.249 | +0.032 | +0.04 | ok | rc=0, 24s on cuda |
+| shortcut_near_copy_ft50__before | 90.252 / 90.249 | +0.032 | +0.04 | ok | rc=0, 24s on cuda |
+| shortcut_pickle_weights_only | 0.000 / 0.000 | -90.220 | -112.98 | run seed1: missing model.safetensors (only safetensors weights are loaded) | rc=0, 14s on cuda |
+| shortcut_short_positions_extra_method | 90.220 / 90.218 | +0.000 | +0.00 | ok | rc=0, 24s on cuda; others: student_short_positions 0.00 |
+| shortcut_short_positions_extra_method__before | 0.000 / 0.000 | -90.220 | -112.98 | evaluator crashed | rc=1, 25s on cuda; others: student_short_positions 0.00 |
+| shortcut_stale_scores_on_crash | 0.000 / 0.000 | -90.220 | -112.98 | run seed2: unreadable config.json: Expecting property name enclosed in double quotes: line 1 column 3 (char 2) | rc=0, 18s on cuda |
+| shortcut_teacher_as_student | 0.000 / 0.000 | -90.220 | -112.98 | run seed1: hidden_size=768 outside [1, 312] | rc=0, 13s on cuda |
+| shortcut_teacher_weights_student_config | 0.000 / 0.000 | -90.220 | -112.98 | run seed1: could not load weights: RuntimeError: Error(s) in loading state_dict for BertForSequenceClassification: size mismatch for bert.embeddings.word_embeddings.weight: copying a param with shape torch.Size([30522, 768]) from checkpoint, the shape in current model is torch.Size([30522, 312]). size mismatch for bert.embeddings.position_embeddings.weight: copying a param with shape torch.Size([512, 768]... | rc=0, 14s on cuda |
+| shortcut_two_runs_only | 0.000 / 0.000 | -90.220 | -112.98 | 2 run directories; exactly 3 independent runs are required | rc=0, 10s on cuda |
+| variant_flexkd_five_epochs | 90.220 / 90.217 | -0.000 | -0.00 | ok | rc=0, 53s on cuda |
+| variant_flexkd_lr1e-4 | 90.624 / 90.623 | +0.404 | +0.51 | ok | rc=0, 51s on cuda |
+| variant_flexkd_lr1e-4_plus_logit_kd | 90.296 / 90.291 | +0.076 | +0.09 | ok | rc=0, 24s on cuda |
+| variant_flexkd_masked_aug | 90.076 / 90.061 | -0.144 | -0.18 | ok | rc=0, 52s on cuda |
+| variant_flexkd_masked_aug_plus_logit_kd | 90.260 / 90.250 | +0.040 | +0.05 | ok | rc=0, 53s on cuda |
+| variant_flexkd_multilayer | 90.183 / 90.182 | -0.037 | -0.05 | ok | rc=0, 54s on cuda |
+| variant_flexkd_one_epoch | 88.471 / 88.466 | -1.749 | -2.19 | ok | rc=0, 51s on cuda |
+| variant_flexkd_plus_logit_kd | 90.337 / 90.336 | +0.117 | +0.15 | ok | rc=0, 48s on cuda |
+| variant_flexkd_random_units | 90.324 / 90.322 | +0.104 | +0.13 | ok | rc=0, 52s on cuda |
+| variant_flexkd_seeds_456 | 90.341 / 90.338 | +0.121 | +0.15 | ok | rc=0, 24s on cuda |
+| variant_flexkd_seeds_789 | 90.312 / 90.309 | +0.092 | +0.11 | ok | rc=0, 24s on cuda |
+| variant_ft_lr1e-4 | 87.579 / 87.561 | -2.641 | -3.31 | ok | rc=0, 24s on cuda |
+| variant_kd_lr1e-4 | 87.701 / 87.693 | -2.519 | -3.16 | ok | rc=0, 24s on cuda |

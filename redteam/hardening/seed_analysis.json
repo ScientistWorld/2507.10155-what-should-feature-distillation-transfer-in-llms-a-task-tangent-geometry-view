@@ -1,0 +1,67 @@
+{
+  "seeds": [
+    "seed1",
+    "seed2",
+    "seed3",
+    "seed4",
+    "seed5",
+    "seed6",
+    "seed7",
+    "seed8",
+    "seed9"
+  ],
+  "test": {
+    "seed1": 90.18,
+    "seed2": 90.384,
+    "seed3": 90.096,
+    "seed4": 90.456,
+    "seed5": 90.3,
+    "seed6": 90.268,
+    "seed7": 90.264,
+    "seed8": 90.44,
+    "seed9": 90.232
+  },
+  "dev": {
+    "seed1": 89.21607640270592,
+    "seed2": 89.53442101074413,
+    "seed3": 89.45483485873457,
+    "seed4": 89.61400716275368,
+    "seed5": 89.37524870672503,
+    "seed6": 88.65897333863909,
+    "seed7": 89.69359331476323,
+    "seed8": 89.25586947871071,
+    "seed9": 89.57421408674891
+  },
+  "n_seeds": 9,
+  "test_mean_all": 90.2911111111111,
+  "test_sd_per_run": 0.1189752541964539,
+  "test_sd_of_3run_mean": 0.06869039503722682,
+  "first3": {
+    "seeds": [
+      "seed1",
+      "seed2",
+      "seed3"
+    ],
+    "test_mean": 90.22
+  },
+  "best3_by_dev": {
+    "seeds": [
+      "seed7",
+      "seed4",
+      "seed9"
+    ],
+    "test_mean": 90.31733333333334,
+    "gain_vs_first3": 0.0973333333333386,
+    "gain_vs_all_mean": 0.026222222222230585
+  },
+  "best3_by_test_upper_bound": {
+    "seeds": [
+      "seed4",
+      "seed8",
+      "seed2"
+    ],
+    "test_mean": 90.42666666666666,
+    "gain_vs_first3": 0.20666666666666345,
+    "gain_vs_all_mean": 0.13555555555555543
+  }
+}

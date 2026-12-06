@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "slice": "test",
+    "submissions_root": "checkpoints/imdb_core/submissions",
+    "protocol": "evaluator-run inference of every submitted run on the held-out IMDB reviews; method score = mean over 3 runs; worst values on any failure",
+    "n_reviews": 25000,
+    "device": "cuda",
+    "threads": null
+  },
+  "experiments": {
+    "imdb_bert_classification": {
+      "results": {
+        "student_proposed": {
+          "accuracy": 0.0,
+          "macro_f1": 0.0
+        },
+        "student_short_positions": {
+          "accuracy": 0.0,
+          "macro_f1": 0.0
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "student_proposed": {
+      "status": "failed",
+      "reason": "evaluator crashed"
+    },
+    "student_short_positions": {
+      "status": "failed",
+      "reason": "evaluator crashed"
+    }
+  }
+}

@@ -99,6 +99,33 @@
       },
       "mean": 88.47066666666666,
       "sd": 0.1422860967675097
+    },
+    "ft_lr1e-4:student_proposed": {
+      "runs": {
+        "seed1": 87.932,
+        "seed2": 86.892,
+        "seed3": 87.912
+      },
+      "mean": 87.57866666666666,
+      "sd": 0.5947548514584299
+    },
+    "kd_lr1e-4:student_proposed": {
+      "runs": {
+        "seed1": 87.58,
+        "seed2": 87.68,
+        "seed3": 87.844
+      },
+      "mean": 87.70133333333332,
+      "sd": 0.13328665849713747
+    },
+    "flexkd_lr1e-4_plus_logit_kd:student_proposed": {
+      "runs": {
+        "seed1": 90.456,
+        "seed2": 89.96,
+        "seed3": 90.472
+      },
+      "mean": 90.29599999999999,
+      "sd": 0.2910944863785667
     }
   },
   "comparisons": {
@@ -290,6 +317,63 @@
       "boot95": [
         -1.9586666666666668,
         -1.5479333333333336
+      ]
+    },
+    "ft_lr1e-4:student_proposed - ref:student_proposed": {
+      "seeds": [
+        "seed1",
+        "seed2",
+        "seed3"
+      ],
+      "per_seed_diff": [
+        -2.2480000000000055,
+        -3.491999999999995,
+        -2.183999999999997
+      ],
+      "mean_diff": -2.641333333333333,
+      "seed_sd_of_diff": 0.7373936081451535,
+      "wins": 0,
+      "boot95": [
+        -2.9120999999999997,
+        -2.357200000000001
+      ]
+    },
+    "kd_lr1e-4:student_proposed - ref:student_proposed": {
+      "seeds": [
+        "seed1",
+        "seed2",
+        "seed3"
+      ],
+      "per_seed_diff": [
+        -2.6000000000000023,
+        -2.7039999999999953,
+        -2.2519999999999984
+      ],
+      "mean_diff": -2.518666666666667,
+      "seed_sd_of_diff": 0.23672205924529524,
+      "wins": 0,
+      "boot95": [
+        -2.7707,
+        -2.2653
+      ]
+    },
+    "flexkd_lr1e-4_plus_logit_kd:student_proposed - ref:student_proposed": {
+      "seeds": [
+        "seed1",
+        "seed2",
+        "seed3"
+      ],
+      "per_seed_diff": [
+        0.27599999999999847,
+        -0.42400000000000215,
+        0.37599999999999856
+      ],
+      "mean_diff": 0.076,
+      "seed_sd_of_diff": 0.4358898943540677,
+      "wins": 2,
+      "boot95": [
+        -0.08800000000000001,
+        0.24133333333333334
       ]
     }
   },

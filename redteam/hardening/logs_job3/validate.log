@@ -1,0 +1,38 @@
+── Scoring ──
+  reference.json — OK (1 experiments, 4 methods)
+  scores.json — OK (3 experiments, 12 methods)
+
+=== imdb_bert_classification (weight: 1.0) ===
+    IMDB sentiment classification with a compact student trained under a large fine-tuned teacher (BERT-base-uncased 110M, width 768 -> TinyBERT-General-4L-312D 14.35M, width 312), as in the paper's Table 1 (BERT column). Same models, epochs (3), batch size (8), optimiser (Adam, lr 5e-5) and loss weights as the paper's Appendix C.1; 3 student seeds. Gym-specific: 22,487 training reviews (2,513 held out as a fixed movie-disjoint development split), inputs truncated to 512 tokens, linear learning-rate decay with gradient clipping at 1.0 and the best-development-epoch checkpoint, KD temperature 2, and one teacher (seed 0) shared by every student run (the paper does not state these). Every scored number is the mean over 3 independently seeded student runs, each run by the evaluator on the 25,000 official IMDB test reviews. Submissions that break the capacity gate (BERT encoder, width <= 312, <= 4 layers, FFN <= 1200, exactly 512 positions, <= 14,350,874 parameters, counted from the loaded weights) or fail to load score 0 on every metric. The results below are the paper's reported numbers (Table 1).
+
+    Method                    Source         accuracy *       macro_f1
+    ------------------------- ----------──────────────────────────────
+    teacher [baseline]        paper              94.060              —
+
+    student_ft [baseline]     paper              89.240              —
+                              repro              87.638         87.619
+
+    student_kd [baseline]     paper              89.580              —
+                              repro              87.717         87.696
+
+    student_proposed [proposed] paper              90.600              —
+                              repro              89.402         89.393
+
+  scores_train.json — OK (3 experiments, 12 methods)
+  scores_test.json — OK (3 experiments, 12 methods)
+
+── Structure ──
+  import separation — OK (eval/ and data/ do not import from method/)
+  eval reads method outputs — 1 warning(s):
+    ⚠ eval/test/paired_analysis.py: looks detached from the method — found 'np.random.default_rng' (regenerating the experiment) and no reference to any path that looks like a method output (predictions, outputs, checkpoints, state_dict, etc.). If a future agent edits method/ and these scores don't change, eval is broken. Read the method's artifacts; do not rerun the science yourself.
+  gitignored imports — OK (all eval/method/baseline imports resolve to tracked files)
+  eval/train ↔ eval/test independence — OK
+  shared/ references — OK (no shared/ paths in committed code)
+  evaluate_{train,test}.sh rewiring — OK
+  evaluate_{train,test}.sh method defaults — OK (no hardcoded method name)
+  scores_train.json ↔ scores_test.json method keys — OK
+  scores_train.json ↔ scores_test.json value differentiation — OK
+  primary metric train/test differentiation — OK
+  primary metric discriminates methods on train — OK
+
+All checks passed.

@@ -5,7 +5,32 @@
     "student_ft/seed3.npy": 1.0,
     "student_kd/seed1.npy": 1.0,
     "student_kd/seed2.npy": 1.0,
-    "student_kd/seed3.npy": 1.0
+    "student_kd/seed3.npy": 1.0,
+    "student_proposed/seed1.npy": 1.0,
+    "student_proposed/seed2.npy": 1.0,
+    "student_proposed/seed3.npy": 1.0
   },
-  "cpu_run": {}
+  "cpu_run": {
+    "slice": "test",
+    "submissions_root": "checkpoints/imdb_core/submissions",
+    "protocol": "evaluator-run inference of every submitted run on the held-out IMDB reviews; method score = mean over 3 runs; worst values on any failure",
+    "complete": false,
+    "n_reviews": 25000,
+    "device": "cpu",
+    "threads": 8,
+    "results": {
+      "student_proposed": {
+        "accuracy": 90.22000000000001,
+        "macro_f1": 90.21832106429036
+      },
+      "student_ft": {
+        "accuracy": 88.92399999999999,
+        "macro_f1": 88.92115282718184
+      },
+      "student_kd": {
+        "accuracy": 0.0,
+        "macro_f1": 0.0
+      }
+    }
+  }
 }

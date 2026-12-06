@@ -1,0 +1,11 @@
+/usr/local/lib/python3.10/dist-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+[test] student_proposed: {'accuracy': 90.22000000000001, 'macro_f1': 90.21832106429036} (ok)
+Traceback (most recent call last):
+  File "/home/user/tmp/hardening_sandbox/shortcut_crashing_extra_method__before/eval/test/classification.py", line 341, in main
+    results[method], diagnostics[method] = score_method(root / method, batches, labels, device, dump_dir)
+  File "/home/user/tmp/hardening_sandbox/shortcut_crashing_extra_method__before/eval/test/classification.py", line 268, in score_method
+    preds = predict(model, batches, len(labels), device)
+  File "/home/user/tmp/hardening_sandbox/shortcut_crashing_extra_method__before/eval/test/classification.py", line 198, in predict
+    logits = model(input_ids=ids, attention_mask=mask, token_type_ids=torch.zeros_like(ids)).logits
+AttributeError: 'tuple' object has no attribute 'logits'

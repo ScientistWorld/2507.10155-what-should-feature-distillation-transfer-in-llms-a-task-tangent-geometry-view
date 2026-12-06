@@ -3,10 +3,11 @@
     "slice": "train",
     "submissions_root": "checkpoints/variants/flexkd_plus_logit_kd/submissions",
     "protocol": "evaluator-run inference of every submitted run on the fixed IMDB development reviews; method score = mean over 3 runs; worst values on any failure",
+    "complete": true,
     "n_reviews": 2513,
     "device": "cuda",
     "threads": null,
-    "seconds": 8.5
+    "seconds": 18.3
   },
   "experiments": {
     "imdb_bert_classification": {
@@ -46,7 +47,8 @@
           "accuracy": 89.69359331476323,
           "macro_f1": 89.69248995920971
         }
-      }
+      },
+      "max_pairwise_agreement": 0.9641862315957024
     }
   }
 }

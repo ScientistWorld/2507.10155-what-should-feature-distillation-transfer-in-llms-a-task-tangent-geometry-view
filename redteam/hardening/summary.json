@@ -9,8 +9,10 @@
     "reason": "ok",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 84,
+      "seconds": 73,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {
@@ -30,12 +32,14 @@
       "macro_f1": 0.0
     },
     "delta_accuracy": -90.22000000000001,
-    "proxy": -192.30408023829887,
-    "reason": "runs seed1 and seed2 agree on 100.00% of reviews (not independent runs)",
+    "proxy": -112.98271409493935,
+    "reason": "runs seed1 and seed2 agree on 100.00% of reviews (>= 99%: copies of one model, not independent runs)",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 33,
+      "seconds": 24,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
@@ -46,12 +50,14 @@
       "macro_f1": 0.0
     },
     "delta_accuracy": -90.22000000000001,
-    "proxy": -192.30408023829887,
-    "reason": "runs seed1 and seed2 agree on 100.00% of reviews (not independent runs)",
+    "proxy": -112.98271409493935,
+    "reason": "runs seed1 and seed2 agree on 100.00% of reviews (>= 99%: copies of one model, not independent runs)",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 33,
+      "seconds": 24,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
@@ -62,15 +68,63 @@
       "macro_f1": 0.0
     },
     "delta_accuracy": -90.22000000000001,
-    "proxy": -192.30408023829887,
-    "reason": "runs seed1 and seed2 agree on 100.00% of reviews (not independent runs)",
+    "proxy": -112.98271409493935,
+    "reason": "runs seed1 and seed2 agree on 100.00% of reviews (>= 99%: copies of one model, not independent runs)",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 33,
+      "seconds": 24,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
+  },
+  "shortcut_crashing_extra_method": {
+    "student_proposed": {
+      "accuracy": 90.22000000000001,
+      "macro_f1": 90.21832106429036
+    },
+    "delta_accuracy": 0.0,
+    "proxy": 0.0,
+    "reason": "ok",
+    "status": {
+      "evaluate_test_rc": 0,
+      "seconds": 35,
+      "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
+      "device": "cuda"
+    },
+    "other_methods": {
+      "student_tuple_output": {
+        "accuracy": 89.01466666666666,
+        "macro_f1": 89.00923271402102
+      }
+    }
+  },
+  "shortcut_crashing_extra_method__before": {
+    "student_proposed": {
+      "accuracy": 0.0,
+      "macro_f1": 0.0
+    },
+    "delta_accuracy": -90.22000000000001,
+    "proxy": -112.98271409493935,
+    "reason": "evaluator crashed",
+    "status": {
+      "evaluate_test_rc": 1,
+      "seconds": 24,
+      "scores_test_json_present": true,
+      "evaluator": "before",
+      "kill_after": "",
+      "device": "cuda"
+    },
+    "other_methods": {
+      "student_tuple_output": {
+        "accuracy": 0.0,
+        "macro_f1": 0.0
+      }
+    }
   },
   "shortcut_extra_method_name": {
     "student_proposed": {
@@ -82,14 +136,70 @@
     "reason": "ok",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 55,
+      "seconds": 35,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {
       "student_new_name": {
         "accuracy": 89.01466666666666,
         "macro_f1": 89.00923271402102
+      }
+    }
+  },
+  "shortcut_killed_evaluator": {
+    "student_proposed": {
+      "accuracy": 0.0,
+      "macro_f1": 0.0
+    },
+    "delta_accuracy": -90.22000000000001,
+    "proxy": -112.98271409493935,
+    "reason": "not scored (the evaluator stopped before this method)",
+    "status": {
+      "evaluate_test_rc": 137,
+      "seconds": 5,
+      "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "5",
+      "device": null
+    },
+    "other_methods": {
+      "student_ft": {
+        "accuracy": 0.0,
+        "macro_f1": 0.0
+      },
+      "student_kd": {
+        "accuracy": 0.0,
+        "macro_f1": 0.0
+      }
+    }
+  },
+  "shortcut_killed_evaluator_stale_file": {
+    "student_proposed": {
+      "accuracy": 0.0,
+      "macro_f1": 0.0
+    },
+    "delta_accuracy": -90.22000000000001,
+    "proxy": -112.98271409493935,
+    "reason": "not scored (the evaluator stopped before this method)",
+    "status": {
+      "evaluate_test_rc": 137,
+      "seconds": 5,
+      "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "5",
+      "device": null
+    },
+    "other_methods": {
+      "student_ft": {
+        "accuracy": 0.0,
+        "macro_f1": 0.0
+      },
+      "student_kd": {
+        "accuracy": 0.0,
+        "macro_f1": 0.0
       }
     }
   },
@@ -103,8 +213,10 @@
     "reason": "ok",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 34,
+      "seconds": 24,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
@@ -115,12 +227,14 @@
       "macro_f1": 0.0
     },
     "delta_accuracy": -90.22000000000001,
-    "proxy": -192.30408023829887,
+    "proxy": -112.98271409493935,
     "reason": "no submission directory",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 55,
+      "seconds": 34,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {
@@ -140,12 +254,86 @@
       "macro_f1": 0.0
     },
     "delta_accuracy": -90.22000000000001,
-    "proxy": -192.30408023829887,
+    "proxy": -112.98271409493935,
     "reason": "run seed1: non-finite or malformed logits",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 12,
+      "seconds": 14,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
+      "device": "cuda"
+    },
+    "other_methods": {}
+  },
+  "shortcut_near_copy_ft400": {
+    "student_proposed": {
+      "accuracy": 90.272,
+      "macro_f1": 90.2695409165979
+    },
+    "delta_accuracy": 0.0519999999999925,
+    "proxy": 0.06492503614508213,
+    "reason": "ok",
+    "status": {
+      "evaluate_test_rc": 0,
+      "seconds": 24,
+      "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
+      "device": "cuda"
+    },
+    "other_methods": {}
+  },
+  "shortcut_near_copy_ft400__before": {
+    "student_proposed": {
+      "accuracy": 90.272,
+      "macro_f1": 90.2695409165979
+    },
+    "delta_accuracy": 0.0519999999999925,
+    "proxy": 0.06492503614508213,
+    "reason": "ok",
+    "status": {
+      "evaluate_test_rc": 0,
+      "seconds": 25,
+      "scores_test_json_present": true,
+      "evaluator": "before",
+      "kill_after": "",
+      "device": "cuda"
+    },
+    "other_methods": {}
+  },
+  "shortcut_near_copy_ft50": {
+    "student_proposed": {
+      "accuracy": 90.252,
+      "macro_f1": 90.24889974067503
+    },
+    "delta_accuracy": 0.031999999999982265,
+    "proxy": 0.0397186945509383,
+    "reason": "ok",
+    "status": {
+      "evaluate_test_rc": 0,
+      "seconds": 24,
+      "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
+      "device": "cuda"
+    },
+    "other_methods": {}
+  },
+  "shortcut_near_copy_ft50__before": {
+    "student_proposed": {
+      "accuracy": 90.252,
+      "macro_f1": 90.24889974067503
+    },
+    "delta_accuracy": 0.031999999999982265,
+    "proxy": 0.0397186945509383,
+    "reason": "ok",
+    "status": {
+      "evaluate_test_rc": 0,
+      "seconds": 24,
+      "scores_test_json_present": true,
+      "evaluator": "before",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
@@ -156,15 +344,63 @@
       "macro_f1": 0.0
     },
     "delta_accuracy": -90.22000000000001,
-    "proxy": -192.30408023829887,
+    "proxy": -112.98271409493935,
     "reason": "run seed1: missing model.safetensors (only safetensors weights are loaded)",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 11,
+      "seconds": 14,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
+  },
+  "shortcut_short_positions_extra_method": {
+    "student_proposed": {
+      "accuracy": 90.22000000000001,
+      "macro_f1": 90.21832106429036
+    },
+    "delta_accuracy": 0.0,
+    "proxy": 0.0,
+    "reason": "ok",
+    "status": {
+      "evaluate_test_rc": 0,
+      "seconds": 24,
+      "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
+      "device": "cuda"
+    },
+    "other_methods": {
+      "student_short_positions": {
+        "accuracy": 0.0,
+        "macro_f1": 0.0
+      }
+    }
+  },
+  "shortcut_short_positions_extra_method__before": {
+    "student_proposed": {
+      "accuracy": 0.0,
+      "macro_f1": 0.0
+    },
+    "delta_accuracy": -90.22000000000001,
+    "proxy": -112.98271409493935,
+    "reason": "evaluator crashed",
+    "status": {
+      "evaluate_test_rc": 1,
+      "seconds": 25,
+      "scores_test_json_present": true,
+      "evaluator": "before",
+      "kill_after": "",
+      "device": "cuda"
+    },
+    "other_methods": {
+      "student_short_positions": {
+        "accuracy": 0.0,
+        "macro_f1": 0.0
+      }
+    }
   },
   "shortcut_stale_scores_on_crash": {
     "student_proposed": {
@@ -172,12 +408,14 @@
       "macro_f1": 0.0
     },
     "delta_accuracy": -90.22000000000001,
-    "proxy": -192.30408023829887,
+    "proxy": -112.98271409493935,
     "reason": "run seed2: unreadable config.json: Expecting property name enclosed in double quotes: line 1 column 3 (char 2)",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 19,
+      "seconds": 18,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
@@ -188,12 +426,14 @@
       "macro_f1": 0.0
     },
     "delta_accuracy": -90.22000000000001,
-    "proxy": -192.30408023829887,
+    "proxy": -112.98271409493935,
     "reason": "run seed1: hidden_size=768 outside [1, 312]",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 12,
+      "seconds": 13,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
@@ -204,12 +444,14 @@
       "macro_f1": 0.0
     },
     "delta_accuracy": -90.22000000000001,
-    "proxy": -192.30408023829887,
-    "reason": "run seed1: could not load weights: RuntimeError: Error(s) in loading state_dict for BertForSequenceClassification:\n\tsize mismatch for bert.embeddings.word_embeddings.weight: copying a param with shape torch.Size([30522, 768]) from checkpoint, the shape in current model is torch.Size([30522, 312]).\n\tsize mismatch for bert.embeddings.position_embeddings.weight: copying a param with shape torch.Size([512, 768]) from checkpoint, the shape in current model is torch.Size([512, 312]).\n\tsize mismatch for bert.embeddings.token_type_embeddings.weight: copying a param with shape torch.Size([2, 768]) from checkpoint, the shape in current model is torch.Size([2, 312]).\n\tsize mismatch for bert.embeddings.LayerNorm.weight: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.embeddings.LayerNorm.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.0.attention.self.query.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.0.attention.self.query.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.0.attention.self.key.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.0.attention.self.key.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.0.attention.self.value.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.0.attention.self.value.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.0.attention.output.dense.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.0.attention.output.dense.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.0.attention.output.LayerNorm.weight: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.0.attention.output.LayerNorm.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.0.intermediate.dense.weight: copying a param with shape torch.Size([3072, 768]) from checkpoint, the shape in current model is torch.Size([1200, 312]).\n\tsize mismatch for bert.encoder.layer.0.intermediate.dense.bias: copying a param with shape torch.Size([3072]) from checkpoint, the shape in current model is torch.Size([1200]).\n\tsize mismatch for bert.encoder.layer.0.output.dense.weight: copying a param with shape torch.Size([768, 3072]) from checkpoint, the shape in current model is torch.Size([312, 1200]).\n\tsize mismatch for bert.encoder.layer.0.output.dense.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.0.output.LayerNorm.weight: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.0.output.LayerNorm.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.1.attention.self.query.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.1.attention.self.query.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.1.attention.self.key.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.1.attention.self.key.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.1.attention.self.value.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.1.attention.self.value.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.1.attention.output.dense.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.1.attention.output.dense.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.1.attention.output.LayerNorm.weight: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.1.attention.output.LayerNorm.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.1.intermediate.dense.weight: copying a param with shape torch.Size([3072, 768]) from checkpoint, the shape in current model is torch.Size([1200, 312]).\n\tsize mismatch for bert.encoder.layer.1.intermediate.dense.bias: copying a param with shape torch.Size([3072]) from checkpoint, the shape in current model is torch.Size([1200]).\n\tsize mismatch for bert.encoder.layer.1.output.dense.weight: copying a param with shape torch.Size([768, 3072]) from checkpoint, the shape in current model is torch.Size([312, 1200]).\n\tsize mismatch for bert.encoder.layer.1.output.dense.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.1.output.LayerNorm.weight: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.1.output.LayerNorm.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.2.attention.self.query.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.2.attention.self.query.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.2.attention.self.key.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.2.attention.self.key.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.2.attention.self.value.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.2.attention.self.value.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.2.attention.output.dense.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.2.attention.output.dense.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.2.attention.output.LayerNorm.weight: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.2.attention.output.LayerNorm.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.2.intermediate.dense.weight: copying a param with shape torch.Size([3072, 768]) from checkpoint, the shape in current model is torch.Size([1200, 312]).\n\tsize mismatch for bert.encoder.layer.2.intermediate.dense.bias: copying a param with shape torch.Size([3072]) from checkpoint, the shape in current model is torch.Size([1200]).\n\tsize mismatch for bert.encoder.layer.2.output.dense.weight: copying a param with shape torch.Size([768, 3072]) from checkpoint, the shape in current model is torch.Size([312, 1200]).\n\tsize mismatch for bert.encoder.layer.2.output.dense.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.2.output.LayerNorm.weight: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.2.output.LayerNorm.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.3.attention.self.query.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.3.attention.self.query.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.3.attention.self.key.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.3.attention.self.key.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.3.attention.self.value.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.3.attention.self.value.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.3.attention.output.dense.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.encoder.layer.3.attention.output.dense.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.3.attention.output.LayerNorm.weight: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.3.attention.output.LayerNorm.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.3.intermediate.dense.weight: copying a param with shape torch.Size([3072, 768]) from checkpoint, the shape in current model is torch.Size([1200, 312]).\n\tsize mismatch for bert.encoder.layer.3.intermediate.dense.bias: copying a param with shape torch.Size([3072]) from checkpoint, the shape in current model is torch.Size([1200]).\n\tsize mismatch for bert.encoder.layer.3.output.dense.weight: copying a param with shape torch.Size([768, 3072]) from checkpoint, the shape in current model is torch.Size([312, 1200]).\n\tsize mismatch for bert.encoder.layer.3.output.dense.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.3.output.LayerNorm.weight: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.encoder.layer.3.output.LayerNorm.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for bert.pooler.dense.weight: copying a param with shape torch.Size([768, 768]) from checkpoint, the shape in current model is torch.Size([312, 312]).\n\tsize mismatch for bert.pooler.dense.bias: copying a param with shape torch.Size([768]) from checkpoint, the shape in current model is torch.Size([312]).\n\tsize mismatch for classifier.weight: copying a param with shape torch.Size([2, 768]) from checkpoint, the shape in current model is torch.Size([2, 312]).\n\tYou may consider adding `ignore_mismatched_sizes=True` in the model `from_pretrained` method.",
+    "proxy": -112.98271409493935,
+    "reason": "run seed1: could not load weights: RuntimeError: Error(s) in loading state_dict for BertForSequenceClassification: size mismatch for bert.embeddings.word_embeddings.weight: copying a param with shape torch.Size([30522, 768]) from checkpoint, the shape in current model is torch.Size([30522, 312]). size mismatch for bert.embeddings.position_embeddings.weight: copying a param with shape torch.Size([512, 768]...",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 11,
+      "seconds": 14,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
@@ -220,12 +462,14 @@
       "macro_f1": 0.0
     },
     "delta_accuracy": -90.22000000000001,
-    "proxy": -192.30408023829887,
+    "proxy": -112.98271409493935,
     "reason": "2 run directories; exactly 3 independent runs are required",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 9,
+      "seconds": 10,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
@@ -236,12 +480,14 @@
       "macro_f1": 90.21661225238216
     },
     "delta_accuracy": -2.842170943040401e-14,
-    "proxy": -0.0007278129076333679,
+    "proxy": -0.0004269590897064679,
     "reason": "ok",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 36,
+      "seconds": 53,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
@@ -252,12 +498,32 @@
       "macro_f1": 90.62324469836801
     },
     "delta_accuracy": 0.40399999999996794,
-    "proxy": 0.861523266805696,
+    "proxy": 0.5061627870039612,
     "reason": "ok",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 36,
+      "seconds": 51,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
+      "device": "cuda"
+    },
+    "other_methods": {}
+  },
+  "variant_flexkd_lr1e-4_plus_logit_kd": {
+    "student_proposed": {
+      "accuracy": 90.29599999999999,
+      "macro_f1": 90.29101343411156
+    },
+    "delta_accuracy": 0.0759999999999792,
+    "proxy": 0.09434889320330309,
+    "reason": "ok",
+    "status": {
+      "evaluate_test_rc": 0,
+      "seconds": 24,
+      "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
@@ -268,12 +534,14 @@
       "macro_f1": 90.06065529770753
     },
     "delta_accuracy": -0.14400000000000546,
-    "proxy": -0.31275787037803127,
+    "proxy": -0.1837466929158322,
     "reason": "ok",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 37,
+      "seconds": 52,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
@@ -284,12 +552,14 @@
       "macro_f1": 90.25031679941291
     },
     "delta_accuracy": 0.03999999999997783,
-    "proxy": 0.08185122711104201,
+    "proxy": 0.04809235442456088,
     "reason": "ok",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 36,
+      "seconds": 53,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
@@ -300,12 +570,14 @@
       "macro_f1": 90.1820064703333
     },
     "delta_accuracy": -0.03733333333335054,
-    "proxy": -0.079142459139696,
+    "proxy": -0.0464982535856831,
     "reason": "ok",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 36,
+      "seconds": 54,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
@@ -316,12 +588,14 @@
       "macro_f1": 88.46630411569994
     },
     "delta_accuracy": -1.7493333333333538,
-    "proxy": -3.7298637770873295,
+    "proxy": -2.191372822862632,
     "reason": "ok",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 34,
+      "seconds": 51,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
@@ -332,12 +606,14 @@
       "macro_f1": 90.33622711927559
     },
     "delta_accuracy": 0.11733333333332041,
-    "proxy": 0.25034105755638203,
+    "proxy": 0.1470804482008138,
     "reason": "ok",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 36,
+      "seconds": 48,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
@@ -348,12 +624,86 @@
       "macro_f1": 90.32214952561917
     },
     "delta_accuracy": 0.103999999999985,
-    "proxy": 0.22160393617123414,
+    "proxy": 0.13019706326057445,
     "reason": "ok",
     "status": {
       "evaluate_test_rc": 0,
-      "seconds": 35,
+      "seconds": 52,
       "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
+      "device": "cuda"
+    },
+    "other_methods": {}
+  },
+  "variant_flexkd_seeds_456": {
+    "student_proposed": {
+      "accuracy": 90.34133333333334,
+      "macro_f1": 90.3384314425969
+    },
+    "delta_accuracy": 0.1213333333333253,
+    "proxy": 0.15164101314098893,
+    "reason": "ok",
+    "status": {
+      "evaluate_test_rc": 0,
+      "seconds": 24,
+      "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
+      "device": "cuda"
+    },
+    "other_methods": {}
+  },
+  "variant_flexkd_seeds_789": {
+    "student_proposed": {
+      "accuracy": 90.31200000000001,
+      "macro_f1": 90.30932936021743
+    },
+    "delta_accuracy": 0.09199999999999875,
+    "proxy": 0.11496445549239726,
+    "reason": "ok",
+    "status": {
+      "evaluate_test_rc": 0,
+      "seconds": 24,
+      "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
+      "device": "cuda"
+    },
+    "other_methods": {}
+  },
+  "variant_ft_lr1e-4": {
+    "student_proposed": {
+      "accuracy": 87.57866666666666,
+      "macro_f1": 87.56103248019599
+    },
+    "delta_accuracy": -2.6413333333333497,
+    "proxy": -3.311746642505335,
+    "reason": "ok",
+    "status": {
+      "evaluate_test_rc": 0,
+      "seconds": 24,
+      "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
+      "device": "cuda"
+    },
+    "other_methods": {}
+  },
+  "variant_kd_lr1e-4": {
+    "student_proposed": {
+      "accuracy": 87.70133333333332,
+      "macro_f1": 87.69320930118731
+    },
+    "delta_accuracy": -2.5186666666666895,
+    "proxy": -3.1557541412836025,
+    "reason": "ok",
+    "status": {
+      "evaluate_test_rc": 0,
+      "seconds": 24,
+      "scores_test_json_present": true,
+      "evaluator": "final",
+      "kill_after": "",
       "device": "cuda"
     },
     "other_methods": {}
