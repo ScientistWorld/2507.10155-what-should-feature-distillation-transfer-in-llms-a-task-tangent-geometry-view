@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 2
-test: false
+action: done
 milestone: core_claim
-notes: "Hardening pass 2: final evaluator (per-run error isolation, fail-closed pre-written scores, student_proposed first, 512-position gate, 99% copy threshold); train FT/KD at lr 1e-4, Flex-KD lr1e-4+KD, Flex-KD seeds 4-9; rescore reference/variants/shortcuts via emulated hidden test (old vs new evaluator for new shortcuts); CPU check; validate."
+notes: "Hardened: evaluator-run inference on hidden IMDB test, weight-counted capacity gate, fail-closed scoring (pre-written worst values, per-method error isolation, required slot first), 512-position gate, 99% copy check; reference Flex-KD 90.22 vs FT 88.92 / KD 89.02 (3/3 seeds); better variant +0.40; see HARDENING.md"

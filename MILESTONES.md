@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-12-06] - core_claim (iteration 11, hardening)
+- Paper-faithful Flex-KD (TinyBERT-4L-312D student, Eq. 8 sum, paper loss weights and optimiser, 3 seeds): hidden-test accuracy 90.22 vs FT 88.92 and KD 89.02, ahead on every seed (paper: 90.60 / 89.24 / 89.58).
+- The hidden test runs the submitted students itself on IMDB test reviews only `eval/test/` holds. Capacity is a weight-counted gate. The evaluator fails closed: worst values are written before scoring, and one method's error is isolated from the others.
+- The better variant (lr 1e-4) scores +0.40 on every seed; the baselines drop at that lr. See HARDENING.md.
+
 ### [2026-06-20 05:40] - core_claim
 - Completed final verification pass for the delivered gym.
 - Kept the scoring surface aligned with the reproduced `imdb_bert_classification` experiment and removed unscored ablation targets from public scoring docs.
